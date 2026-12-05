@@ -227,7 +227,7 @@ button.tile:focus-visible{outline:3px solid var(--md-primary);outline-offset:-3p
 .chip.over{border-color:var(--md-primary);color:var(--md-primary)}
 .chip.wait{background:var(--md-secondary-container);border-color:transparent;color:var(--md-on-secondary-container)}
 .chip.ok{background:var(--md-accent);border-color:transparent;color:var(--md-on-accent)}
-.act{display:flex;gap:6px;margin-top:6px;justify-content:flex-end;flex-wrap:wrap}
+.act{display:flex;align-items:center;gap:6px;margin-top:6px;justify-content:flex-end;flex-wrap:wrap}
 .empty{text-align:center;color:var(--md-on-surface-variant);padding:56px 16px;font-size:15px;line-height:22px}
 .empty.sm{padding:24px 16px}
 
@@ -246,7 +246,9 @@ button.tile:focus-visible{outline:3px solid var(--md-primary);outline-offset:-3p
 .ptog .chev{width:var(--ic-m);height:var(--ic-m);fill:none;stroke:currentColor;stroke-width:var(--ic-w);stroke-linecap:round;stroke-linejoin:round;transition:transform .2s var(--emphasized)}
 .ptog.closed .chev{transform:rotate(-90deg)}
 .shop .track{margin:2px 2px 6px}
-.card .top{align-items:center}
+.card .top{align-items:flex-start}
+.card .top>.d{flex:none;max-width:45%;text-align:right;white-space:nowrap}
+.act .ptog{margin-right:auto}
 .ptog:focus-visible{outline:3px solid var(--md-primary);outline-offset:-3px}
 .shop.closed .ptog{margin-bottom:0}
 .shop.closed .ptog .chev{transform:rotate(-90deg)}
@@ -618,7 +620,7 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
 </div>
 
 <script>
-var APP_VERSION="1.8.0";
+var APP_VERSION="1.9.1";
 var wishes=[],gift=null,giftKey="",wf="all",cropBack=false;
 try{var _wf=localStorage.getItem("wf");if(_wf==="mine"||_wf==="all"||_wf==="other")wf=_wf}catch(e){}
 var tg=Telegram.WebApp;tg.ready();tg.expand();
@@ -1131,6 +1133,7 @@ function showTip(anchor,text){
 document.addEventListener("pointerdown",function(e){if(tipEl&&!(e.target.closest&&e.target.closest(".dl")))hideTip()});
 addEventListener("scroll",function(){if(tipEl)hideTip()},{passive:true,capture:true});
 function card(t){
+  var sb=null;
   var over=t.status==="open"&&t.due&&t.due<Date.now()/1000;
   var kind=t.status==="confirmed"?"ok":t.status==="done"?"wait":over?"over":"open";
   var ic=kind==="open"&&t.kind==="shopping"?"cart":kind;
@@ -1145,11 +1148,11 @@ function card(t){
     d.appendChild(dl);
   }else d.appendChild(document.createTextNode(fmt(t.due)));
   if(t.status==="open"&&t.edited_at)d.appendChild(document.createTextNode(" · изменено"));
-  b.appendChild(d);
   if(t.status==="confirmed"&&t.rating){var cs=mk("div","cs");cs.appendChild(mk("span","chip","★\u00a0"+t.rating));b.appendChild(cs)}
-  row.appendChild(lead(ic));row.appendChild(b);r.appendChild(row);c.appendChild(r);
-  if(t.kind==="shopping"){var sb=shopBlock(t);r.appendChild(sb.tog);c.appendChild(sb.box);c.classList.add("tap");c.onclick=function(ev){if(ev.target.closest&&ev.target.closest("button"))return;sb.tog.click()}}
+  row.appendChild(lead(ic));row.appendChild(b);r.appendChild(row);r.appendChild(d);c.appendChild(r);
+  if(t.kind==="shopping"){sb=shopBlock(t);c.appendChild(sb.box);c.classList.add("tap");c.onclick=function(ev){if(ev.target.closest&&ev.target.closest("button"))return;sb.tog.click()}}
   var a=mk("div","act");
+  if(sb)a.appendChild(sb.tog);
   if(role==="her"){
     a.appendChild(act("Удалить","text",function(){openDel(t)}));
     if(t.status==="open")a.appendChild(act("Изменить","tonal",function(){startEdit(t)}));
