@@ -224,9 +224,12 @@ button.tile:focus-visible{outline:3px solid var(--md-primary);outline-offset:-3p
 /* список продуктов в карточке */
 .shop{margin-top:6px;display:flex;flex-direction:column;gap:2px}
 .prog{display:flex;align-items:center;gap:10px;margin:0 4px 6px;font-size:13px;line-height:18px;letter-spacing:.2px;color:var(--md-on-surface-variant)}
-.track{flex:1;height:4px;border-radius:2px;background:var(--md-surface-container-highest);overflow:hidden}
-.fill{height:100%;border-radius:2px;background:var(--md-accent);transition:width .3s var(--emphasized)}
-.ptog{all:unset;box-sizing:border-box;position:relative;overflow:hidden;display:flex;align-items:center;gap:10px;width:100%;min-height:30px;padding:0 6px;margin:0 0 2px;border-radius:12px;cursor:pointer;touch-action:manipulation;font-size:13px;line-height:18px;letter-spacing:.2px;color:var(--md-on-surface-variant);-webkit-user-select:none;user-select:none}
+.track{flex:1;height:6px;border-radius:3px;background:var(--md-surface-container-highest);overflow:hidden}
+.fill{height:100%;border-radius:3px;background:var(--md-accent);transition:width .3s var(--emphasized)}
+.ptog{all:unset;box-sizing:border-box;position:relative;overflow:hidden;display:grid;grid-template-columns:1fr auto;align-items:center;row-gap:8px;column-gap:10px;width:100%;padding:6px 8px 8px;margin:0 0 2px;border-radius:12px;cursor:pointer;touch-action:manipulation;font-size:14px;line-height:20px;font-weight:500;letter-spacing:.1px;color:var(--md-on-surface);-webkit-user-select:none;user-select:none}
+.ptog>span{grid-column:1;grid-row:1}
+.ptog .track{grid-column:1/-1;grid-row:2;flex:none}
+.ptog .chev{grid-column:2;grid-row:1;color:var(--md-on-surface-variant)}
 .ptog:focus-visible{outline:3px solid var(--md-primary);outline-offset:-3px}
 .ptog .chev{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s var(--emphasized)}
 .shop.closed .ptog{margin-bottom:0}
@@ -315,6 +318,11 @@ body.sheet-open .scrim{opacity:1;visibility:visible;pointer-events:auto;transiti
 button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:focus-visible{outline:none!important}
 .fab{appearance:none;-webkit-appearance:none;border:0;padding:0;position:fixed;z-index:40;right:max(16px,calc(50vw - 204px));bottom:max(14px,calc(env(safe-area-inset-bottom) + 6px));width:52px;height:52px;border-radius:50%;background:var(--md-accent);color:var(--md-on-accent);display:grid;place-items:center;cursor:pointer;touch-action:manipulation;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .fab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.wrow{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.wrow .pick{flex:1;min-width:0;width:auto;height:60px}
+.sheet .pick{background:var(--md-surface-container-highest)}
+.sheet .pick .ic{background:var(--md-surface-container-high);overflow:hidden}
+.pick .ic img{width:100%;height:100%;object-fit:cover;display:block}
 .wc{display:flex;gap:12px;align-items:stretch;padding:10px 12px}
 .wimg{flex:none;width:76px;height:76px;border-radius:14px;background:var(--md-surface-container-highest);display:grid;place-items:center;overflow:hidden}
 .wimg img{width:100%;height:100%;object-fit:cover;display:block}
@@ -476,8 +484,13 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
 <div class="sheet" id="shWish" role="dialog" aria-modal="true" aria-labelledby="wH" aria-hidden="true">
   <div class="grab"></div>
   <h2 id="wH">Новая хотелка</h2>
-  <div class="field slim"><input id="wUrl" placeholder=" " maxlength="500" autocomplete="off" inputmode="url" autocapitalize="off"><label for="wUrl">Ссылка</label></div>
   <div class="field slim"><input id="wTitle" placeholder=" " maxlength="120" autocomplete="off" autocapitalize="sentences"><label for="wTitle">Название</label></div>
+  <div class="field slim"><input id="wUrl" placeholder=" " maxlength="500" autocomplete="off" inputmode="url" autocapitalize="off"><label for="wUrl">Ссылка (необязательно)</label></div>
+  <div class="wrow">
+    <button class="pick state" id="wPick" type="button"><span class="ic" id="wThumb"></span><span class="tx"><small>Фото</small><b id="wPickT">Добавить</b></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6.5 5.5 5.5-5.5 5.5"/></svg></button>
+    <button class="btn text sm state" id="wPhotoDel" type="button" hidden>Убрать</button>
+  </div>
+  <input type="file" id="wFile" accept="image/*" hidden>
   <div class="warn" id="wHint"></div>
   <div class="sh-act">
     <button class="btn filled full state" id="wOk" type="button" disabled>Добавить</button>
@@ -514,7 +527,7 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
 </div>
 
 <script>
-var APP_VERSION="1.4.0";
+var APP_VERSION="1.5.0";
 var wishes=[];
 var tg=Telegram.WebApp;tg.ready();tg.expand();
 try{tg.disableVerticalSwipes()}catch(e){}
@@ -1125,24 +1138,58 @@ function renderWish(){
   });
   L.appendChild(g);
 }
-var wishEdit=null;
-function syncWish(){$("wOk").disabled=!($("wUrl").value.trim()||$("wTitle").value.trim())}
+var wishEdit=null,wPhoto={data:null,cur:"",removed:false};
+function syncWish(){$("wOk").disabled=!$("wTitle").value.trim()}
+function wThumbShow(){
+  var src=wPhoto.data||(wPhoto.removed?"":wPhoto.cur),t=$("wThumb");
+  t.textContent="";
+  if(src){var im=document.createElement("img");im.alt="";im.src=src;t.appendChild(im)}
+  else t.innerHTML=svg(ICON.gift);
+  $("wPickT").textContent=src?"Заменить":"Добавить";
+  $("wPhotoDel").hidden=!src;
+}
+/* сжатие фото: максимум 900 px по длинной стороне, JPEG */
+function compress(file){
+  return new Promise(function(res,rej){
+    var url=URL.createObjectURL(file),img=new Image();
+    img.onload=function(){
+      var w=img.naturalWidth,h=img.naturalHeight,k=Math.min(1,900/Math.max(w,h));
+      var c=document.createElement("canvas");c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
+      var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url);
+      var q=.82,d=c.toDataURL("image/jpeg",q);
+      while(d.length>400000&&q>.4){q-=.1;d=c.toDataURL("image/jpeg",q)}
+      res(d);
+    };
+    img.onerror=function(){URL.revokeObjectURL(url);rej()};
+    img.src=url;
+  });
+}
 function openWish(w){
   wishEdit=w||null;
+  wPhoto={data:null,cur:w?(w.image||""):"",removed:false};
   $("wH").textContent=w?"Изменить хотелку":"Новая хотелка";
-  $("wUrl").value=w?(w.url||""):"";$("wTitle").value=w?w.title:"";
+  $("wTitle").value=w?w.title:"";$("wUrl").value=w?(w.url||""):"";
   $("wOk").textContent=w?"Сохранить":"Добавить";
-  $("wDel").hidden=!w;
-  $("wHint").textContent=w?"":"Название и картинка подтянутся по ссылке";
-  syncWish();openSheet($("shWish"));
+  $("wDel").hidden=!w;$("wHint").textContent="";
+  wThumbShow();syncWish();openSheet($("shWish"));
 }
 $("wUrl").addEventListener("input",syncWish);
 $("wTitle").addEventListener("input",syncWish);
+$("wPick").onclick=function(){$("wFile").click()};
+$("wFile").onchange=function(){
+  var f=this.files&&this.files[0];this.value="";
+  if(!f)return;
+  $("wHint").textContent="Сжимаю фото…";
+  compress(f).then(function(d){wPhoto.data=d;wPhoto.removed=false;$("wHint").textContent="";wThumbShow()},function(){$("wHint").textContent="Не удалось прочитать фото"});
+};
+$("wPhotoDel").onclick=function(){wPhoto.data=null;wPhoto.removed=true;wThumbShow()};
 $("wOk").onclick=function(){
   if(!ready)return;
-  var b=this,lab=b.textContent;b.disabled=true;b.textContent=wishEdit?"Сохраняю…":"Ищу товар…";
-  var inp={action:wishEdit?"wish_edit":"wish_add",url:$("wUrl").value.trim(),title:$("wTitle").value.trim()};
+  var b=this,lab=b.textContent;b.disabled=true;b.textContent="Сохраняю…";
+  var inp={action:wishEdit?"wish_edit":"wish_add",title:$("wTitle").value.trim(),url:$("wUrl").value.trim()};
   if(wishEdit)inp.id=wishEdit.id;
+  if(wPhoto.data)inp.photo=wPhoto.data;else if(wPhoto.removed)inp.remove_photo=true;
   call(inp).then(function(d){b.textContent=lab;if(d)closeSheet();syncWish()});
 };
 $("wDel").onclick=function(){if(ready&&wishEdit)openDel(wishEdit,"wish_remove","Удалить хотелку?")};

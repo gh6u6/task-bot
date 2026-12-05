@@ -1,22 +1,22 @@
 import asyncio
+import base64
 import hashlib
 import hmac
 import html
-import ipaddress
 import json
 import os
 import re
 import sqlite3
 import time
+import uuid
 from datetime import datetime, timedelta, timezone
-from urllib.parse import parse_qsl, urljoin, urlparse
+from urllib.parse import parse_qsl, urlparse
 
 from aiogram import Bot, Dispatcher
 from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
 from aiogram.filters import Command, CommandStart
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, MenuButtonWebApp, Message, WebAppInfo
-import aiohttp
 from aiohttp import web
 
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -24,6 +24,9 @@ TOKEN = os.environ["BOT_TOKEN"]
 APP_URL = os.getenv("APP_URL", "").rstrip("/")
 PORT = int(os.getenv("PORT", "8080"))
 DB_PATH = os.getenv("DB_PATH", os.path.join(BASE, "tasks.db"))
+IMG_DIR = os.path.join(os.path.dirname(os.path.abspath(DB_PATH)), "wish_img")
+os.makedirs(IMG_DIR, exist_ok=True)
+TOKEN_RE = re.compile(r"^[0-9a-f]{32}$")
 TZ_HOURS = int(os.getenv("TZ_HOURS", "3"))  # часовой пояс для времени в уведомлениях (по умолчанию Москва)
 
 db = sqlite3.connect(DB_PATH)
@@ -246,13 +249,9 @@ def suggestions():
 
 def all_wishes():
     return [
-        {"id": i, "title": t, "url": u or "", "image": im or ""}
+        {"id": i, "title": t, "url": u or "", "image": f"/wimg/{im}" if im and TOKEN_RE.match(im) else ""}
         for i, t, u, im in db.execute("SELECT id, title, url, image FROM wishes ORDER BY id DESC")
     ]
-
-
-# ---------- данные о товаре по ссылке ----------
-UA = "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36"
 
 
 def clean_url(raw):
@@ -267,72 +266,29 @@ def clean_url(raw):
     return u
 
 
-async def safe_host(host):
-    """Не даём ходить во внутреннюю сеть сервера."""
+def save_image(raw):
+    """Принимает сжатое фото (JPEG в base64), сохраняет файлом, возвращает имя."""
+    m = re.match(r"^data:image/jpeg;base64,([A-Za-z0-9+/=]+)$", str(raw or ""))
+    if not m:
+        return None
     try:
-        infos = await asyncio.get_running_loop().getaddrinfo(host, None)
-        for info in infos:
-            ip = ipaddress.ip_address(info[4][0])
-            if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast:
-                return False
-        return bool(infos)
+        data = base64.b64decode(m.group(1), validate=True)
     except Exception:
-        return False
+        return None
+    if len(data) > 1_500_000 or data[:3] != b"\xff\xd8\xff":
+        return None
+    token = uuid.uuid4().hex
+    with open(os.path.join(IMG_DIR, token + ".jpg"), "wb") as f:
+        f.write(data)
+    return token
 
 
-def meta_from(text, base):
-    def find(*names):
-        for name in names:
-            for m in re.finditer(r"<meta\b[^>]*>", text, re.I):
-                tag = m.group(0)
-                nm = re.search(r'(?:property|name)\s*=\s*["\']([^"\']+)["\']', tag, re.I)
-                if nm and nm.group(1).lower() == name:
-                    c = re.search(r'content\s*=\s*(?:"([^"]*)"|\'([^\']*)\')', tag, re.I)
-                    if c:
-                        return html.unescape((c.group(1) or c.group(2) or "").strip())
-        return ""
-
-    title = find("og:title", "twitter:title")
-    if not title:
-        m = re.search(r"<title[^>]*>(.*?)</title>", text, re.I | re.S)
-        title = html.unescape(m.group(1)) if m else ""
-    image = find("og:image", "og:image:url", "twitter:image")
-    if image:
-        image = urljoin(base, image)
-    if not image.startswith(("http://", "https://")):
-        image = ""
-    return " ".join(title.split())[:120], image[:500]
-
-
-async def fetch_meta(url):
-    """Возвращает (название, картинка). Если сайт не отдал страницу, пустые строки."""
-    try:
-        timeout = aiohttp.ClientTimeout(total=8)
-        headers = {"User-Agent": UA, "Accept-Language": "ru-RU,ru;q=0.9", "Accept": "text/html,application/xhtml+xml"}
-        async with aiohttp.ClientSession(timeout=timeout, headers=headers) as sess:
-            cur = url
-            for _ in range(4):
-                host = urlparse(cur).hostname
-                if not host or not await safe_host(host):
-                    return "", ""
-                async with sess.get(cur, allow_redirects=False) as r:
-                    loc = r.headers.get("Location")
-                    if r.status in (301, 302, 303, 307, 308) and loc:
-                        cur = urljoin(cur, loc)
-                        if urlparse(cur).scheme not in ("http", "https"):
-                            return "", ""
-                        continue
-                    if r.status >= 400:
-                        return "", ""
-                    buf = b""
-                    async for chunk in r.content.iter_chunked(65536):
-                        buf += chunk
-                        if len(buf) > 600_000 or b"</head>" in buf.lower():
-                            break
-                    return meta_from(buf.decode(r.charset or "utf-8", "ignore"), cur)
-    except Exception as ex:
-        print("meta error:", ex)
-    return "", ""
+def drop_image(token):
+    if token and TOKEN_RE.match(token):
+        try:
+            os.remove(os.path.join(IMG_DIR, token + ".jpg"))
+        except OSError:
+            pass
 
 
 def all_tasks():
@@ -369,6 +325,14 @@ def fail(text, status=400, code=None, **extra):
 # ---------- web ----------
 async def index(request):
     return web.FileResponse(os.path.join(BASE, "index.html"))
+
+
+async def wimg(request):
+    name = request.match_info["name"]
+    path = os.path.join(IMG_DIR, name + ".jpg")
+    if not TOKEN_RE.match(name) or not os.path.isfile(path):
+        raise web.HTTPNotFound()
+    return web.FileResponse(path, headers={"Cache-Control": "public, max-age=31536000, immutable"})
 
 
 async def api(request):
@@ -526,37 +490,41 @@ async def api(request):
             return fail("Хотелки меняет только Лера", 403)
         title = " ".join(str(body.get("title", "")).split())[:120]
         url = clean_url(body.get("url"))
+        photo = body.get("photo")
         if action == "wish_remove":
-            db.execute("DELETE FROM wishes WHERE id=?", (body.get("id"),))
-            db.commit()
+            w = db.execute("SELECT image FROM wishes WHERE id=?", (body.get("id"),)).fetchone()
+            if w:
+                drop_image(w[0])
+                db.execute("DELETE FROM wishes WHERE id=?", (body.get("id"),))
+                db.commit()
         elif action == "wish_add":
-            if not url and not title:
-                return fail("Вставь ссылку или впиши название")
-            image = ""
-            if url:
-                m_title, image = await fetch_meta(url)
-                title = title or m_title
             if not title:
-                title = (urlparse(url).hostname or "").replace("www.", "") if url else ""
-            db.execute("INSERT INTO wishes(title, url, image, ts) VALUES(?, ?, ?, ?)", (title, url or None, image or None, now))
+                return fail("Впиши название")
+            token = None
+            if photo:
+                token = save_image(photo)
+                if not token:
+                    return fail("Не удалось сохранить фото")
+            db.execute("INSERT INTO wishes(title, url, image, ts) VALUES(?, ?, ?, ?)", (title, url or None, token, now))
             db.commit()
             await notify("me", f"{e('wish')} Новая хотелка: {q(title)}")
         else:
-            w = db.execute("SELECT title, url, image FROM wishes WHERE id=?", (body.get("id"),)).fetchone()
+            w = db.execute("SELECT image FROM wishes WHERE id=?", (body.get("id"),)).fetchone()
             if not w:
                 return fail("Хотелка не найдена", 404)
-            old_title, old_url, old_image = w[0], w[1] or "", w[2] or ""
-            image = old_image
-            if url != old_url:
-                m_title, image = ("", "")
-                if url:
-                    m_title, image = await fetch_meta(url)
-                if m_title and (not title or title == old_title):
-                    title = m_title
-            title = title or old_title
-            if not url and not title:
-                return fail("Нужна ссылка или название")
-            db.execute("UPDATE wishes SET title=?, url=?, image=? WHERE id=?", (title, url or None, image or None, body.get("id")))
+            if not title:
+                return fail("Впиши название")
+            image = w[0]
+            if photo:
+                token = save_image(photo)
+                if not token:
+                    return fail("Не удалось сохранить фото")
+                drop_image(image)
+                image = token
+            elif body.get("remove_photo"):
+                drop_image(image)
+                image = None
+            db.execute("UPDATE wishes SET title=?, url=?, image=? WHERE id=?", (title, url or None, image, body.get("id")))
             db.commit()
 
     elif action == "mood":
@@ -695,9 +663,10 @@ async def reminders():
 
 
 async def main():
-    app = web.Application()
+    app = web.Application(client_max_size=4 * 1024 * 1024)
     app.router.add_get("/", index)
     app.router.add_post("/api", api)
+    app.router.add_get("/wimg/{name}", wimg)
     runner = web.AppRunner(app)
     await runner.setup()
     await web.TCPSite(runner, "0.0.0.0", PORT).start()
