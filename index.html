@@ -216,7 +216,7 @@ button.tile:focus-visible{outline:3px solid var(--md-primary);outline-offset:-3p
 .empty.sm{padding:24px 16px}
 
 .cs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.dl{all:unset;box-sizing:border-box;display:inline-block;cursor:pointer;touch-action:manipulation;padding:4px 0;margin:-4px 0;text-decoration:underline dotted;text-underline-offset:4px;-webkit-user-select:none;user-select:none}
+.dl{all:unset;box-sizing:border-box;display:inline-block;cursor:pointer;touch-action:manipulation;padding:4px 0;margin:-4px 0;-webkit-user-select:none;user-select:none}
 .dl:focus-visible{outline:3px solid var(--md-primary);outline-offset:2px;border-radius:4px}
 .sublabel{margin:12px 12px 6px;font-size:13px;line-height:18px;font-weight:500;letter-spacing:.3px;color:var(--md-on-surface-variant)}
 .pv{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:8px 8px 8px 16px;border-radius:var(--shape-l);background:var(--md-secondary-container);color:var(--md-on-secondary-container);font-size:14px;line-height:20px}
@@ -310,11 +310,23 @@ body.sheet-open .scrim{opacity:1;visibility:visible;pointer-events:auto;transiti
 .card .btn{height:28px;padding:0 12px;border-radius:14px;font:500 13px/18px var(--font)}
 .desc{margin-top:1px;font-size:13px;line-height:18px;letter-spacing:.1px;color:var(--md-on-surface-variant);word-break:break-word;white-space:pre-line}
 .nav{position:fixed;z-index:40;left:50%;bottom:max(14px,calc(env(safe-area-inset-bottom) + 6px));transform:translateX(-50%);display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--md-surface-container-high);box-shadow:0 8px 24px rgba(0,0,0,.35)}
-.navb{all:unset;box-sizing:border-box;position:relative;overflow:hidden;height:44px;padding:0 20px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;cursor:pointer;touch-action:manipulation;font:500 14px/20px var(--font);letter-spacing:.1px;color:var(--md-on-surface-variant);transition:background .25s var(--emphasized),color .25s var(--emphasized);-webkit-user-select:none;user-select:none}
-.navb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.navb{all:unset;box-sizing:border-box;position:relative;overflow:hidden;width:64px;height:44px;padding:0;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;font:500 14px/20px var(--font);letter-spacing:.1px;color:var(--md-on-surface-variant);transition:background .25s var(--emphasized),color .25s var(--emphasized);-webkit-user-select:none;user-select:none}
+.navb svg{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .navb.on{background:var(--md-accent);color:var(--md-on-accent)}
 .btn.wishadd{background:var(--md-surface-container-highest);color:var(--md-on-surface-subtle);margin-top:12px}
 button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:focus-visible{outline:none!important}
+.v-in-r{animation:vin-r .38s var(--emphasized-decel) both}
+.v-in-l{animation:vin-l .38s var(--emphasized-decel) both}
+.v-out-l{animation:vout-l .15s var(--standard) forwards}
+.v-out-r{animation:vout-r .15s var(--standard) forwards}
+@keyframes vin-r{from{opacity:0;transform:translate3d(32px,0,0)}to{opacity:1;transform:none}}
+@keyframes vin-l{from{opacity:0;transform:translate3d(-32px,0,0)}to{opacity:1;transform:none}}
+@keyframes vout-l{to{opacity:0;transform:translate3d(-32px,0,0)}}
+@keyframes vout-r{to{opacity:0;transform:translate3d(32px,0,0)}}
+.newb{margin-top:12px}
+.newb svg{flex:none;width:22px;height:22px;margin-right:8px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.formin{animation:formin .32s var(--emphasized-decel) both}
+@keyframes formin{from{opacity:0;transform:translate3d(0,-8px,0)}to{opacity:1;transform:none}}
 .tip{position:fixed;z-index:60;max-width:calc(100vw - 24px);padding:10px 14px;border-radius:12px;background:var(--md-accent);color:var(--md-on-accent);font:500 13px/18px var(--font);letter-spacing:.2px;box-shadow:0 6px 20px rgba(0,0,0,.35);opacity:0;transform:translateY(-4px);pointer-events:none;transition:opacity .2s var(--standard),transform .2s var(--emphasized)}
 .tip.on{opacity:1;transform:none}
 .ver{margin:36px 0 0;text-align:center;font-size:12px;line-height:16px;letter-spacing:.4px;color:var(--md-on-surface-subtle);-webkit-user-select:none;user-select:none}
@@ -341,10 +353,11 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
   <div id="vTasks">
   <div id="tiles"></div>
 
-  <section id="form" class="form in" style="--i:3" hidden>
-    <div class="fh" id="fh" hidden>
+  <button class="btn filled full state newb" id="newBtn" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Новая задача</button>
+  <section id="form" class="form" hidden>
+    <div class="fh" id="fh">
       <h3 id="fTitle">Новая задача</h3>
-      <button class="btn text state" id="fCancel" type="button" hidden>Отмена</button>
+      <button class="btn text state" id="fCancel" type="button">Отмена</button>
     </div>
     <div class="seg" id="seg" role="tablist">
       <button type="button" data-m="task" class="on" role="tab">Задача</button>
@@ -394,8 +407,8 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
 </main>
 
 <nav class="nav" id="nav" hidden aria-label="Разделы">
-  <button class="navb state on" data-v="tasks" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg>Задачи</button>
-  <button class="navb state" data-v="wish" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Виш-лист</button>
+  <button class="navb state on" data-v="tasks" type="button" aria-label="Задачи"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5"/><path d="m8.5 12.3 2.5 2.5 4.5-5"/></svg></button>
+  <button class="navb state" data-v="wish" type="button" aria-label="Виш-лист"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="8" width="17" height="4" rx="1.5"/><path d="M5 12v6.5A2 2 0 0 0 7 20.5h10a2 2 0 0 0 2-2V12M12 8v12.5"/><path d="M12 8C10.6 4.6 6.9 4.2 6.6 6.2 6.4 7.6 8 8 12 8Zm0 0c1.4-3.4 5.1-3.8 5.4-1.8.2 1.4-1.4 1.8-5.4 1.8Z"/></svg></button>
 </nav>
 <div class="scrim" id="scrim" aria-hidden="true"></div>
 
@@ -481,7 +494,7 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
 </div>
 
 <script>
-var APP_VERSION="1.2.0";
+var APP_VERSION="1.3.0";
 var tg=Telegram.WebApp;tg.ready();tg.expand();
 try{tg.disableVerticalSwipes()}catch(e){}
 var root=document.documentElement;
@@ -1066,13 +1079,33 @@ function renderList(){
   });
 }
 
-var view="tasks";
+var view="tasks",swapTm=0;
+function viewEl(v){return $(v==="tasks"?"vTasks":"vWish")}
 function setView(v){
-  view=v;hideTip();
-  $("vTasks").hidden=v!=="tasks";$("vWish").hidden=v!=="wish";
+  if(v===view)return;
+  hideTip();
+  var old=viewEl(view),nw=viewEl(v),fwd=v==="wish";
+  view=v;
   [].forEach.call($("nav").children,function(b){b.classList.toggle("on",b.dataset.v===v)});
-  scrollTo({top:0});
+  clearTimeout(swapTm);
+  ["vTasks","vWish"].forEach(function(id){$(id).classList.remove("v-in-r","v-in-l","v-out-l","v-out-r")});
+  function show(){
+    old.hidden=true;
+    nw.hidden=false;scrollTo({top:0});
+    if(!reduce)nw.classList.add(fwd?"v-in-r":"v-in-l");
+  }
+  if(reduce){show();return}
+  old.classList.add(fwd?"v-out-l":"v-out-r");
+  swapTm=setTimeout(show,150);
 }
+/* таблетка остаётся на месте, когда открывается клавиатура */
+var fullH=innerHeight;
+function navFix(){
+  if(innerHeight>fullH)fullH=innerHeight;
+  var d=fullH-innerHeight;
+  $("nav").style.transform="translate(-50%,"+(d>120?d:0)+"px)";
+}
+addEventListener("resize",navFix);
 [].forEach.call($("nav").children,function(b){b.onclick=function(){setView(b.dataset.v)}});
 
 function render(){
@@ -1081,7 +1114,7 @@ function render(){
   $("who").textContent=role==="me"?"Тёма":viewAs?"Лера · просмотр":"Лера";
   $("sub").textContent="";
   $("pv").hidden=!viewAs;
-  $("form").hidden=role!=="her";
+  applyForm();
   renderTiles();
   renderList();
   if(role==="her")renderHints();
@@ -1159,11 +1192,12 @@ $("prodAdd").onclick=function(){addItem($("prod").value);$("prod").focus()};
 function resetForm(){
   editId=null;items=[];$("title").value="";$("prod").value="";
   setDue(defaultDue(),true);$("desc").value="";
-  $("fTitle").textContent="Новая задача";$("fh").hidden=true;$("fCancel").hidden=true;$("seg").hidden=false;
+  $("fTitle").textContent="Новая задача";$("fh").hidden=false;$("fCancel").hidden=false;$("seg").hidden=false;
   renderItems();setMode(mode);
 }
 function startEdit(t){
   editId=t.id;
+  if(!formOpen)openForm();
   items=t.items.map(function(i){return i.name});
   $("title").value=t.kind==="task"?t.title:"";
   $("desc").value=t.kind==="task"?(t.desc||""):"";
@@ -1174,7 +1208,19 @@ function startEdit(t){
   renderItems();setMode(t.kind==="shopping"?"shopping":"task");
   scrollTo({top:0,behavior:reduce?"auto":"smooth"});
 }
-$("fCancel").onclick=resetForm;
+var formOpen=false;
+function applyForm(){
+  var her=role==="her";
+  $("form").hidden=!(her&&formOpen);
+  $("newBtn").hidden=!(her&&!formOpen);
+}
+function openForm(){
+  formOpen=true;applyForm();
+  var f=$("form");f.classList.remove("formin");void f.offsetWidth;if(!reduce)f.classList.add("formin");
+}
+function closeForm(){resetForm();formOpen=false;applyForm()}
+$("newBtn").onclick=function(){openForm();setTimeout(function(){try{$("title").focus()}catch(e){}},60)};
+$("fCancel").onclick=closeForm;
 
 function submit(){
   var input;
@@ -1189,7 +1235,7 @@ function submit(){
   if(editId!=null)input.id=editId;
   $("add").disabled=true;
   call(input).then(function(d){
-    if(d)resetForm();
+    if(d)closeForm();
     sync();
   });
 }
