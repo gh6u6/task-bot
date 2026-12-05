@@ -6,6 +6,7 @@ import json
 import os
 import sqlite3
 import time
+from datetime import datetime, timedelta, timezone
 from urllib.parse import parse_qsl
 
 from aiogram import Bot, Dispatcher
@@ -20,6 +21,7 @@ TOKEN = os.environ["BOT_TOKEN"]
 APP_URL = os.getenv("APP_URL", "").rstrip("/")
 PORT = int(os.getenv("PORT", "8080"))
 DB_PATH = os.getenv("DB_PATH", os.path.join(BASE, "tasks.db"))
+TZ_HOURS = int(os.getenv("TZ_HOURS", "3"))  # часовой пояс для времени в уведомлениях (по умолчанию Москва)
 
 db = sqlite3.connect(DB_PATH)
 db.executescript(
@@ -32,8 +34,44 @@ CREATE TABLE IF NOT EXISTS tasks(
     status TEXT NOT NULL DEFAULT 'open',
     reminded INTEGER NOT NULL DEFAULT 0,
     overdue INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS task_items(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    task_id INTEGER NOT NULL,
+    name TEXT NOT NULL,
+    got INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS suggest(
+    kind TEXT NOT NULL,
+    key TEXT NOT NULL,
+    text TEXT NOT NULL,
+    uses INTEGER NOT NULL DEFAULT 1,
+    last INTEGER NOT NULL,
+    PRIMARY KEY(kind, key));
+CREATE TABLE IF NOT EXISTS mood(
+    id INTEGER PRIMARY KEY CHECK(id = 1),
+    value TEXT NOT NULL,
+    ts INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS ratings(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    task_id INTEGER,
+    title TEXT NOT NULL,
+    stars INTEGER NOT NULL,
+    ts INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS rating_adj(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    delta INTEGER NOT NULL,
+    note TEXT,
+    ts INTEGER NOT NULL);
 """
 )
+# миграция старой базы: новые столбцы в tasks
+_have = {r[1] for r in db.execute("PRAGMA table_info(tasks)")}
+for _name, _ddl in (
+    ("kind", "TEXT NOT NULL DEFAULT 'task'"),
+    ("rating", "INTEGER"),
+    ("edited_at", "INTEGER"),
+):
+    if _name not in _have:
+        db.execute(f"ALTER TABLE tasks ADD COLUMN {_name} {_ddl}")
 db.commit()
 
 bot = Bot(TOKEN, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
@@ -48,17 +86,45 @@ EMOJI = {
     "redo": ("5445365692004071819", "↩️"),
     "soon": ("5445350406215465190", "⏰"),
     "overdue": ("5474338373151781669", "⌛"),
+    "edit": ("5839380580080293813", "✏️"),
+    "star": ("5208968969750330825", "⭐"),
+    "cart": ("5447319442562251569", "🛒"),
+    "warn": ("5350734660391432462", "⚠️"),
+    "rate": ("5994378914636500516", "📈"),
 }
+
+MOODS = {
+    "great": ("😄", "Отлично", "5276387058510742847"),
+    "good": ("🙂", "Хорошо", "5278547375521023642"),
+    "meh": ("😐", "Так себе", "5278575567686353635"),
+    "tired": ("😴", "Устала", "5278583401706702664"),
+    "sad": ("😔", "Грустно", "5278395282139135897"),
+}
+
+MONTHS = ["янв", "фев", "мар", "апр", "мая", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"]
 
 
 def e(name):
     eid, fallback = EMOJI[name]
+    if not eid:
+        return fallback
     return f'<tg-emoji emoji-id="{eid}">{fallback}</tg-emoji>'
 
 
 def q(text):
     """Экранирует пользовательский текст для HTML-разметки."""
     return html.escape(str(text))
+
+
+def fmt_due(ts):
+    if not ts:
+        return "без срока"
+    d = datetime.fromtimestamp(ts, timezone(timedelta(hours=TZ_HOURS)))
+    return f"{d.day} {MONTHS[d.month - 1]}, {d:%H:%M}"
+
+
+def fmt_r(v):
+    return f"{v:.1f}".replace(".", ",")
 
 
 # ---------- helpers ----------
@@ -93,13 +159,89 @@ async def notify(role, text):
             print("notify error:", ex)
 
 
+def learn(kind, text):
+    """Запоминает текст для подсказок: чем чаще используется, тем выше в списке."""
+    text = " ".join(str(text).split())
+    if not text:
+        return
+    db.execute(
+        "INSERT INTO suggest(kind, key, text, uses, last) VALUES(?, ?, ?, 1, ?) "
+        "ON CONFLICT(kind, key) DO UPDATE SET uses = uses + 1, last = excluded.last, text = excluded.text",
+        (kind, text.lower(), text, int(time.time())),
+    )
+
+
+def clean_items(raw):
+    out, seen = [], set()
+    if not isinstance(raw, list):
+        return out
+    for x in raw:
+        n = " ".join(str(x).split())[:60]
+        k = n.lower()
+        if n and k not in seen:
+            seen.add(k)
+            out.append(n)
+        if len(out) >= 50:
+            break
+    return out
+
+
+def rating_info():
+    cnt, avg = db.execute("SELECT COUNT(*), AVG(stars) FROM ratings").fetchone()
+    adj = db.execute("SELECT COALESCE(SUM(delta), 0) FROM rating_adj").fetchone()[0]
+    if not cnt and not adj:
+        value = None
+    else:
+        base = avg if cnt else 5.0
+        value = round(min(5.0, max(1.0, base + adj / 10)), 1)
+    return {"value": value, "count": cnt, "adj": adj}
+
+
+def history():
+    items = [
+        {"type": "star", "stars": s, "title": t, "ts": ts}
+        for s, t, ts in db.execute("SELECT stars, title, ts FROM ratings ORDER BY ts DESC LIMIT 20")
+    ]
+    items += [
+        {"type": "adj", "delta": d, "note": n or "", "ts": ts}
+        for d, n, ts in db.execute("SELECT delta, note, ts FROM rating_adj ORDER BY ts DESC LIMIT 20")
+    ]
+    items.sort(key=lambda x: -x["ts"])
+    return items[:20]
+
+
+def mood_info():
+    row = db.execute("SELECT value, ts FROM mood WHERE id=1").fetchone()
+    return {"value": row[0], "ts": row[1]} if row else None
+
+
+def suggestions():
+    def top(kind, n):
+        return [t for (t,) in db.execute("SELECT text FROM suggest WHERE kind=? ORDER BY uses DESC, last DESC LIMIT ?", (kind, n))]
+
+    return {"task": top("task", 40), "product": top("product", 100)}
+
+
 def all_tasks():
-    rows = db.execute("SELECT id, title, due, status FROM tasks ORDER BY due IS NULL, due").fetchall()
-    return [{"id": i, "title": t, "due": d, "status": s} for i, t, d, s in rows]
+    rows = db.execute("SELECT id, title, due, status, kind, rating, edited_at FROM tasks ORDER BY due IS NULL, due").fetchall()
+    items = {}
+    for i, tid, n, g in db.execute("SELECT id, task_id, name, got FROM task_items ORDER BY id"):
+        items.setdefault(tid, []).append({"id": i, "name": n, "got": bool(g)})
+    return [
+        {"id": i, "title": t, "due": d, "status": s, "kind": k, "rating": r, "edited_at": ea, "items": items.get(i, [])}
+        for i, t, d, s, k, r, ea in rows
+    ]
 
 
-def fail(text, status=400, code=None):
-    return web.json_response({"error": text, "code": code}, status=status)
+def state(role):
+    st = {"role": role, "tasks": all_tasks(), "rating": rating_info(), "history": history(), "mood": mood_info()}
+    if role == "her":
+        st["suggest"] = suggestions()
+    return st
+
+
+def fail(text, status=400, code=None, **extra):
+    return web.json_response({"error": text, "code": code, **extra}, status=status)
 
 
 # ---------- web ----------
@@ -120,54 +262,199 @@ async def api(request):
     except Exception:
         body = {}
     action = body.get("action")
+    now = int(time.time())
 
     if action == "add":
         if role != "her":
             return fail("Задачи ставит только Лера", 403)
-        title = str(body.get("title", "")).strip()[:120]
-        if not title:
-            return fail("Пустая задача")
+        kind = "shopping" if body.get("kind") == "shopping" else "task"
         due = body.get("due")
         due = int(due) if isinstance(due, (int, float)) else None
-        db.execute("INSERT INTO tasks(title, due) VALUES(?, ?)", (title, due))
+        if kind == "shopping":
+            items = clean_items(body.get("items"))
+            if not items:
+                return fail("Добавь хотя бы один продукт")
+            title = "Продукты"
+        else:
+            title = str(body.get("title", "")).strip()[:120]
+            if not title:
+                return fail("Пустая задача")
+        tid = db.execute("INSERT INTO tasks(title, due, kind) VALUES(?, ?, ?)", (title, due, kind)).lastrowid
+        if kind == "shopping":
+            db.executemany("INSERT INTO task_items(task_id, name) VALUES(?, ?)", [(tid, n) for n in items])
+            for n in items:
+                learn("product", n)
+        else:
+            learn("task", title)
         db.commit()
-        await notify("me", f"{e('new')} Новая задача: {q(title)}")
+        if kind == "shopping":
+            await notify("me", f"{e('cart')} Новый список продуктов ({len(items)}): {q(', '.join(items))}")
+        else:
+            await notify("me", f"{e('new')} Новая задача: {q(title)}")
 
-    elif action in ("done", "confirm", "redo", "remove"):
-        t = db.execute("SELECT id, title, status FROM tasks WHERE id=?", (body.get("id"),)).fetchone()
+    elif action in ("done", "confirm", "redo", "remove", "toggle", "edit"):
+        t = db.execute("SELECT id, title, status, kind FROM tasks WHERE id=?", (body.get("id"),)).fetchone()
         if not t:
             return fail("Задача не найдена", 404)
-        tid, title, status = t
+        tid, title, status, kind = t
+
         if action == "done":
             if role != "me" or status != "open":
                 return fail("Так нельзя", 403)
+            missing = []
+            if kind == "shopping":
+                missing = [n for (n,) in db.execute("SELECT name FROM task_items WHERE task_id=? AND got=0 ORDER BY id", (tid,))]
+                if missing and not body.get("force"):
+                    return fail("Отмечено не всё", 409, "NOT_ALL", missing=missing)
             db.execute("UPDATE tasks SET status='done' WHERE id=?", (tid,))
-            await notify("her", f"{e('done')} Тёма сделал: {q(title)}. Подтверди в приложении")
+            db.commit()
+            if missing:
+                await notify("her", f"{e('warn')} Тёма выполнил: {q(title)}, но не взял: {q(', '.join(missing))}. Подтверди в приложении")
+            else:
+                await notify("her", f"{e('done')} Тёма сделал: {q(title)}. Подтверди в приложении")
+
+        elif action == "toggle":
+            if role != "me" or status != "open" or kind != "shopping":
+                return fail("Так нельзя", 403)
+            got = 1 if body.get("got") else 0
+            db.execute("UPDATE task_items SET got=? WHERE id=? AND task_id=?", (got, body.get("item_id"), tid))
+            db.commit()
+
         elif action == "confirm":
             if role != "her" or status != "done":
                 return fail("Так нельзя", 403)
-            db.execute("UPDATE tasks SET status='confirmed' WHERE id=?", (tid,))
-            await notify("me", f"{e('confirm')} Лера подтвердила: {q(title)}")
+            stars = body.get("rating")
+            if isinstance(stars, bool) or not isinstance(stars, int) or not 1 <= stars <= 5:
+                return fail("Поставь оценку от 1 до 5")
+            db.execute("UPDATE tasks SET status='confirmed', rating=? WHERE id=?", (stars, tid))
+            db.execute("INSERT INTO ratings(task_id, title, stars, ts) VALUES(?, ?, ?, ?)", (tid, title, stars, now))
+            db.commit()
+            await notify("me", f"{e('confirm')} Лера подтвердила: {q(title)} · {e('star')} {stars}")
+
         elif action == "redo":
             if role != "her" or status != "done":
                 return fail("Так нельзя", 403)
             db.execute("UPDATE tasks SET status='open', reminded=0 WHERE id=?", (tid,))
+            db.commit()
             await notify("me", f"{e('redo')} Лера не засчитала: {q(title)}")
-        else:
+
+        elif action == "edit":
+            if role != "her":
+                return fail("Изменяет только Лера", 403)
+            if status != "open":
+                return fail("Изменить можно, пока Тёма не отметил выполнение", 403)
+            changes = []
+            shown = title
+            if kind == "task":
+                new_title = str(body.get("title", "")).strip()[:120]
+                if not new_title:
+                    return fail("Пустая задача")
+                if new_title != title:
+                    changes.append(f"название: {q(title)} → {q(new_title)}")
+                    db.execute("UPDATE tasks SET title=? WHERE id=?", (new_title, tid))
+                    learn("task", new_title)
+                    shown = new_title
+            else:
+                new_items = clean_items(body.get("items"))
+                if not new_items:
+                    return fail("В списке должен остаться хотя бы один продукт")
+                old = db.execute("SELECT id, name FROM task_items WHERE task_id=? ORDER BY id", (tid,)).fetchall()
+                old_map = {n.lower(): (i, n) for i, n in old}
+                new_map = {n.lower(): n for n in new_items}
+                removed = [(k, v) for k, v in old_map.items() if k not in new_map]
+                added = [n for k, n in new_map.items() if k not in old_map]
+                for _, (i, _n) in removed:
+                    db.execute("DELETE FROM task_items WHERE id=?", (i,))
+                for n in added:
+                    db.execute("INSERT INTO task_items(task_id, name) VALUES(?, ?)", (tid, n))
+                    learn("product", n)
+                if added:
+                    changes.append("добавлено: " + q(", ".join(added)))
+                if removed:
+                    changes.append("убрано: " + q(", ".join(v[1] for _, v in removed)))
+            new_due = body.get("due")
+            new_due = int(new_due) if isinstance(new_due, (int, float)) else None
+            old_due = db.execute("SELECT due FROM tasks WHERE id=?", (tid,)).fetchone()[0]
+            if new_due != old_due:
+                changes.append(f"срок: {fmt_due(old_due)} → {fmt_due(new_due)}")
+                db.execute("UPDATE tasks SET due=?, reminded=0, overdue=0 WHERE id=?", (new_due, tid))
+            if changes:
+                db.execute("UPDATE tasks SET edited_at=? WHERE id=?", (now, tid))
+                db.commit()
+                what = "список продуктов" if kind == "shopping" else "задачу"
+                await notify("me", f"{e('edit')} Лера изменила {what} «{q(shown)}»:\n" + "\n".join("• " + c for c in changes))
+            else:
+                db.commit()
+
+        else:  # remove
             if role != "her":
                 return fail("Удаляет только Лера", 403)
+            db.execute("DELETE FROM task_items WHERE task_id=?", (tid,))
             db.execute("DELETE FROM tasks WHERE id=?", (tid,))
-        db.commit()
+            db.commit()
 
-    return web.json_response({"role": role, "tasks": all_tasks()})
+    elif action == "mood":
+        if role != "her":
+            return fail("Настроение ставит только Лера", 403)
+        v = body.get("value")
+        if v not in MOODS:
+            return fail("Неизвестное настроение")
+        prev = mood_info()
+        db.execute(
+            "INSERT INTO mood(id, value, ts) VALUES(1, ?, ?) ON CONFLICT(id) DO UPDATE SET value=excluded.value, ts=excluded.ts",
+            (v, now),
+        )
+        db.commit()
+        if not prev or prev["value"] != v:
+            emoji, label, eid = MOODS[v]
+            await notify("me", f'<tg-emoji emoji-id="{eid}">{emoji}</tg-emoji> Настроение Леры: {label.lower()}')
+
+    elif action == "adjust":
+        if role != "her":
+            return fail("Рейтинг меняет только Лера", 403)
+        delta = body.get("delta")
+        if delta not in (1, -1) or isinstance(delta, bool):
+            return fail("Неверное изменение")
+        note = " ".join(str(body.get("note", "")).split())[:120]
+        cur = rating_info()["value"]
+        before = cur if cur is not None else 5.0
+        rid = db.execute("INSERT INTO rating_adj(delta, note, ts) VALUES(?, ?, ?)", (delta, note, now)).lastrowid
+        after = rating_info()["value"]
+        if after == before:
+            db.execute("DELETE FROM rating_adj WHERE id=?", (rid,))
+            db.commit()
+            return fail("Рейтинг уже на пределе")
+        db.commit()
+        word = "повысила" if delta > 0 else "понизила"
+        text = f"{e('rate')} Лера {word} рейтинг: {fmt_r(before)} → {fmt_r(after)}"
+        if note:
+            text += f"\nПричина: {q(note)}"
+        await notify("me", text)
+
+    return web.json_response(state(role))
 
 
 # ---------- bot ----------
 HELP = "Тёма, отправь /me\nЛера, отправь /her\nПотом открой приложение кнопкой «Задачи» рядом с полем ввода."
 
 
+async def set_menu(chat_id=None):
+    """Кнопка приложения слева от поля ввода (для конкретного чата или по умолчанию)."""
+    if not APP_URL:
+        print("APP_URL не задан: кнопка приложения не появится")
+        return
+    try:
+        await bot.set_chat_menu_button(
+            chat_id=chat_id,
+            menu_button=MenuButtonWebApp(text="Задачи", web_app=WebAppInfo(url=APP_URL)),
+        )
+    except Exception as ex:
+        print("menu button error:", ex)
+
+
 @dp.message(CommandStart())
 async def start(m: Message):
+    await set_menu(m.chat.id)
     await m.answer(HELP)
 
 
@@ -180,6 +467,7 @@ async def set_role(m: Message):
     db.execute("DELETE FROM users WHERE tg_id=?", (m.from_user.id,))
     db.execute("INSERT INTO users(tg_id, role) VALUES(?, ?)", (m.from_user.id, role))
     db.commit()
+    await set_menu(m.chat.id)
     await m.answer("Готово: ты исполнитель" if role == "me" else "Готово: ты ставишь задачи")
 
 
@@ -212,11 +500,9 @@ async def main():
     print("web server on port", PORT)
 
     await bot.delete_webhook()
-    if APP_URL:
-        try:
-            await bot.set_chat_menu_button(menu_button=MenuButtonWebApp(text="Задачи", web_app=WebAppInfo(url=APP_URL)))
-        except Exception as ex:
-            print("menu button error:", ex)
+    await set_menu()
+    for (uid,) in db.execute("SELECT tg_id FROM users").fetchall():
+        await set_menu(uid)
     asyncio.create_task(reminders())
     await dp.start_polling(bot)
 
