@@ -105,6 +105,8 @@ button{font-family:inherit}
 .btn.tonal{background:var(--md-secondary-container);color:var(--md-on-secondary-container)}
 .btn.text{color:var(--md-on-surface-variant);padding:0 14px}
 .btn.full{width:100%}
+.btn.done{height:36px;padding:0 16px 0 12px;gap:8px;font-size:14px}
+.btn.done svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .btn.sm{height:32px;padding:0 14px;border-radius:999px;font-size:13px}
 
 /* ===== плитки: рейтинг и настроение ===== */
@@ -165,19 +167,34 @@ button.tile:focus-visible{outline:3px solid var(--md-primary);outline-offset:-3p
 .hints::-webkit-scrollbar{display:none}
 .hints:empty{display:none}
 .chip-q{all:unset;box-sizing:border-box;position:relative;overflow:hidden;flex:none;white-space:nowrap;height:36px;padding:0 16px;border-radius:999px;display:inline-flex;align-items:center;cursor:pointer;touch-action:manipulation;font:500 14px/20px var(--font);letter-spacing:.1px;background:var(--md-surface-container-highest);color:var(--md-on-surface)}
-.chip-w{flex:none;display:inline-flex;align-items:center;max-width:100%;height:36px;border-radius:999px;background:var(--md-surface-container-highest);overflow:hidden}
-.chip-w .chip-q{height:36px;min-width:0;background:transparent;border-radius:0;padding:0 6px 0 14px;color:var(--md-on-surface)}
-.chip-w .chip-q span{overflow:hidden;text-overflow:ellipsis}
-.chip-w .chip-q svg{flex:none;width:16px;height:16px;margin-right:8px;opacity:.6;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
-.chip-x{all:unset;box-sizing:border-box;position:relative;overflow:hidden;flex:none;width:36px;height:36px;display:grid;place-items:center;cursor:pointer;touch-action:manipulation;color:var(--md-on-surface-subtle)}
-.chip-x svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.hw{position:relative;flex:none;display:inline-flex;max-width:100%}
+.hint{all:unset;box-sizing:border-box;position:relative;overflow:hidden;display:inline-flex;align-items:center;max-width:100%;height:36px;padding:0 16px;border-radius:999px;background:var(--md-surface-container-highest);color:var(--md-on-surface);cursor:pointer;touch-action:manipulation;font:500 14px/20px var(--font);letter-spacing:.1px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.hint span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hx{all:unset;box-sizing:border-box;display:none;position:absolute;left:-7px;top:-7px;width:22px;height:22px;border-radius:50%;place-items:center;background:var(--md-accent);color:var(--md-on-accent);box-shadow:0 0 0 2px var(--md-surface-container-high);cursor:pointer;touch-action:manipulation}
+.hx::before{content:"";position:absolute;inset:-8px}
+.hx svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round}
+.sugp.edit .hx{display:grid;animation:hxin .2s var(--emphasized) both}
+.sugp.edit .hw{animation:wig .14s ease-in-out infinite alternate}
+.sugp.edit .hw:nth-child(2n){animation-duration:.17s;animation-direction:alternate-reverse}
+.sugp.edit .hw:nth-child(3n){animation-delay:-.06s}
+.sugp.edit .hint{cursor:default}
+.hw.gone{transition:transform .18s var(--emphasized),opacity .18s;transform:scale(.6)!important;opacity:0;animation:none!important}
+@keyframes wig{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}
+@keyframes hxin{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+.sugt .cnt.done{background:var(--md-accent);color:var(--md-on-accent)}
+@media (prefers-reduced-motion:reduce){.sugp.edit .hw,.sugp.edit .hx{animation:none!important}}
+
+
+
+
+
 .sugs{display:flex;flex-direction:column;gap:8px}
 .sugt{all:unset;box-sizing:border-box;position:relative;overflow:hidden;display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:999px;cursor:pointer;touch-action:manipulation;font:500 14px/20px var(--font);letter-spacing:.1px;color:var(--md-on-surface-variant);background:var(--md-surface-container-high);-webkit-user-select:none;user-select:none}
 .sugt:focus-visible{outline:3px solid var(--md-primary);outline-offset:2px}
 .sugt .cnt{font-size:12px;line-height:16px;padding:2px 8px;border-radius:999px;background:var(--md-surface-container-highest);color:var(--md-on-surface)}
 .sugt .chev{margin-left:auto;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s var(--emphasized)}
 .sugs.open .sugt .chev{transform:rotate(180deg)}
-.sugp{display:flex;flex-wrap:wrap;gap:8px;max-height:176px;overflow-y:auto;padding:12px;border-radius:20px;background:var(--md-surface-container-high);scrollbar-width:none;touch-action:pan-y;overscroll-behavior:contain}
+.sugp{display:flex;flex-wrap:wrap;gap:12px 10px;-webkit-touch-callout:none;max-height:176px;overflow-y:auto;padding:12px;border-radius:20px;background:var(--md-surface-container-high);scrollbar-width:none;touch-action:pan-y;overscroll-behavior:contain}
 .sugp::-webkit-scrollbar{display:none}
 .items{display:flex;flex-wrap:wrap;gap:8px}
 .items:empty{display:none}
@@ -323,7 +340,15 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
 .sheet .pick{background:var(--md-surface-container-highest)}
 .sheet .pick .ic{background:var(--md-surface-container-high);overflow:hidden}
 .pick .ic img{width:100%;height:100%;object-fit:cover;display:block}
-.seg.three{grid-template-columns:repeat(3,1fr);margin:0 0 12px}
+.fsel{position:relative;display:flex;margin:0 0 12px}
+.fbtn{all:unset;box-sizing:border-box;position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 8px 0 12px;border-radius:999px;background:var(--md-surface-container-high);color:var(--md-on-surface);font:500 13px/18px var(--font);letter-spacing:.1px;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.fbtn svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fbtn .fchev{color:var(--md-on-surface-variant);transition:transform .2s var(--emphasized)}
+.fsel.open .fchev{transform:rotate(180deg)}
+.fmenu{position:absolute;top:calc(100% + 6px);left:0;z-index:30;min-width:168px;padding:6px;border-radius:18px;background:var(--md-surface-container-highest);box-shadow:0 0 0 1px var(--line),0 8px 24px rgba(0,0,0,.4);display:flex;flex-direction:column;gap:2px;opacity:0;visibility:hidden;transform:translateY(-4px) scale(.98);transform-origin:top left;pointer-events:none;transition:opacity .15s var(--standard),transform .2s var(--emphasized),visibility 0s .2s}
+.fsel.open .fmenu{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .15s var(--standard),transform .2s var(--emphasized),visibility 0s}
+.fopt{all:unset;box-sizing:border-box;position:relative;overflow:hidden;display:flex;align-items:center;height:40px;padding:0 14px;border-radius:12px;cursor:pointer;touch-action:manipulation;font:500 14px/20px var(--font);letter-spacing:.1px;color:var(--md-on-surface);-webkit-user-select:none;user-select:none}
+.fopt.on{background:var(--md-accent);color:var(--md-on-accent)}
 #shWish,#shCrop{overflow-y:auto;overscroll-behavior:contain}
 .gem{object-fit:contain;display:block;pointer-events:none}
 .navb .gem{width:28px;height:28px}
@@ -356,6 +381,32 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
 @keyframes vout-r{to{opacity:0;transform:translate3d(32px,0,0)}}
 .newb{margin-top:12px}
 .newb svg{flex:none;width:22px;height:22px;margin-right:8px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.whead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
+.whead h2{margin:0 8px}
+.ibtn{all:unset;box-sizing:border-box;position:relative;overflow:hidden;flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;cursor:pointer;touch-action:manipulation;background:var(--md-surface-container-highest);color:var(--md-on-surface-variant)}
+.ibtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.whero{position:relative;width:112px;height:112px;margin:8px auto 18px}
+.wpic{all:unset;box-sizing:border-box;position:relative;overflow:hidden;display:block;width:100%;height:100%;border-radius:30px;background:var(--md-surface-container-highest);cursor:pointer;touch-action:manipulation}
+.wthumb{display:grid;place-items:center;width:100%;height:100%}
+.wthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.wthumb svg{width:40px;height:40px;fill:none;stroke:var(--md-on-surface-subtle);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.wthumb .gem{width:56px;height:56px}
+.wcam,.wrm{all:unset;box-sizing:border-box;position:absolute;overflow:hidden;display:grid;place-items:center;border-radius:50%;cursor:pointer;touch-action:manipulation;box-shadow:0 0 0 3px var(--md-surface-container-high)}
+.wcam{right:-6px;bottom:-6px;width:36px;height:36px;background:var(--md-accent);color:var(--md-on-accent)}
+.wrm{right:-6px;top:-6px;width:28px;height:28px;background:var(--md-surface-container-highest);color:var(--md-on-surface)}
+.wcam svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wrm svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+.field.area{height:auto;margin-bottom:12px}
+.field textarea{display:block;width:100%;min-height:76px;height:76px;border:0;outline:0;margin:0;background:transparent;color:var(--md-on-surface);font:500 17px/24px var(--font);letter-spacing:.1px;padding:28px 20px 12px;caret-color:var(--md-primary);-webkit-appearance:none;appearance:none;border-radius:inherit;resize:none;overflow:hidden}
+.field.area label{top:18px;transform:none}
+.field textarea:focus + label,.field textarea:not(:placeholder-shown) + label{top:9px;font-size:12px;line-height:16px;letter-spacing:.4px}
+.field.icon input{padding-left:52px}
+.field.icon label{left:52px}
+.field .fi{position:absolute;left:20px;top:50%;transform:translateY(-50%);width:20px;height:20px;fill:none;stroke:var(--md-on-surface-subtle);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#wHint:empty{display:none}
+.wact{display:flex;gap:8px}
+.wact .btn{width:auto;flex:1}
+.wact .btn.filled{flex:1.6}
 .formin{animation:formin .32s var(--emphasized-decel) both}
 @keyframes formin{from{opacity:0;transform:translate3d(0,-8px,0)}to{opacity:1;transform:none}}
 .tip{position:fixed;z-index:60;max-width:calc(100vw - 24px);padding:10px 14px;border-radius:12px;background:var(--md-accent);color:var(--md-on-accent);font:500 13px/18px var(--font);letter-spacing:.2px;box-shadow:0 6px 20px rgba(0,0,0,.35);opacity:0;transform:translateY(-4px);pointer-events:none;transition:opacity .2s var(--standard),transform .2s var(--emphasized)}
@@ -366,7 +417,7 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
 @media (max-height:640px){.wheel{height:176px;padding:66px 0}.wheels .band{top:66px}}
 @media (prefers-reduced-motion:reduce){
   .in{animation:none;opacity:1;transform:none}
-  .navb,.tip,.btn,.title,.state::before,.field,.field label,.day,.wi,.scrim,.sheet,.mb,.fill,.cb,.cb svg,.seg button,.starb{transition:none!important}
+  .navb,.tip,.fchev,.fmenu,.btn,.title,.state::before,.field,.field label,.day,.wi,.scrim,.sheet,.mb,.fill,.cb,.cb svg,.seg button,.starb{transition:none!important}
   .ripple{display:none}
 }
 </style>
@@ -430,7 +481,10 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
   <div id="list"></div>
   </div>
   <div id="vWish" hidden>
-    <div class="seg three" id="wFilter" role="tablist"></div>
+    <div class="fsel" id="fsel">
+      <button class="fbtn state" id="fBtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Фильтр хотелок"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg><span id="fLab">Все</span><svg class="fchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 9.5 5.5 5.5 5.5-5.5"/></svg></button>
+      <div class="fmenu" id="fMenu" role="listbox" aria-label="Чьи хотелки"></div>
+    </div>
     <div id="wishList"></div>
   </div>
   <div class="ver" id="ver"></div>
@@ -438,7 +492,7 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
 
 <nav class="nav" id="nav" hidden aria-label="Разделы">
   <button class="navb state on" data-v="tasks" type="button" aria-label="Задачи"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5"/><path d="m8.5 12.3 2.5 2.5 4.5-5"/></svg></button>
-  <button class="navb state" data-v="wish" type="button" aria-label="Виш-лист"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="8" width="17" height="4" rx="1.5"/><path d="M5 12v6.5A2 2 0 0 0 7 20.5h10a2 2 0 0 0 2-2V12M12 8v12.5"/><path d="M12 8C10.6 4.6 6.9 4.2 6.6 6.2 6.4 7.6 8 8 12 8Zm0 0c1.4-3.4 5.1-3.8 5.4-1.8.2 1.4-1.4 1.8-5.4 1.8Z"/></svg></button>
+  <button class="navb state" data-v="wish" type="button" aria-label="Виш-лист"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button>
 </nav>
 <button class="fab state" id="fab" type="button" hidden aria-label="Новая хотелка"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 <div class="scrim" id="scrim" aria-hidden="true"></div>
@@ -500,20 +554,23 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
 <!-- хотелка -->
 <div class="sheet" id="shWish" role="dialog" aria-modal="true" aria-labelledby="wH" aria-hidden="true">
   <div class="grab"></div>
-  <h2 id="wH">Новая хотелка</h2>
-  <div class="field slim"><input id="wTitle" placeholder=" " maxlength="120" autocomplete="off" autocapitalize="sentences"><label for="wTitle">Название</label></div>
-  <div class="field slim"><input id="wDesc" placeholder=" " maxlength="300" autocomplete="off" autocapitalize="sentences"><label for="wDesc">Описание</label></div>
-  <div class="field slim"><input id="wUrl" placeholder=" " maxlength="500" autocomplete="off" inputmode="url" autocapitalize="off"><label for="wUrl">Ссылка (необязательно)</label></div>
-  <div class="wrow">
-    <button class="pick state" id="wPick" type="button"><span class="ic" id="wThumb"></span><span class="tx"><small>Фото</small><b id="wPickT">Добавить</b></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6.5 5.5 5.5-5.5 5.5"/></svg></button>
-    <button class="btn text sm state" id="wPhotoDel" type="button" hidden>Убрать</button>
+  <div class="whead">
+    <h2 id="wH">Новая хотелка</h2>
+    <button class="ibtn state" id="wDel" type="button" aria-label="Удалить хотелку" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>
   </div>
+  <div class="whero">
+    <button class="wpic state" id="wPick" type="button" aria-label="Фото"><span class="wthumb" id="wThumb"></span></button>
+    <button class="wcam state" id="wCam" type="button" aria-label="Выбрать фото"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.4a1 1 0 0 0 .8-.4l.6-.9A1.5 1.5 0 0 1 10.6 4h2.8a1.5 1.5 0 0 1 1.3.7l.6.9a1 1 0 0 0 .8.4h1.4A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.2"/></svg></button>
+    <button class="wrm state" id="wPhotoDel" type="button" aria-label="Убрать фото" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
+  </div>
+  <div class="field slim"><input id="wTitle" placeholder=" " maxlength="120" autocomplete="off" autocapitalize="sentences"><label for="wTitle">Название</label></div>
+  <div class="field area"><textarea id="wDesc" placeholder=" " maxlength="300" rows="1" autocapitalize="sentences"></textarea><label for="wDesc">Описание</label></div>
+  <div class="field slim icon"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66L11.5 6.84"/><path d="M14 10a4 4 0 0 0-5.66 0L5.51 12.83a4 4 0 0 0 5.66 5.66l1.33-1.33"/></svg><input id="wUrl" placeholder=" " maxlength="500" autocomplete="off" inputmode="url" autocapitalize="off"><label for="wUrl">Ссылка</label></div>
   <input type="file" id="wFile" accept="image/*" hidden>
   <div class="warn" id="wHint"></div>
-  <div class="sh-act">
+  <div class="wact">
+    <button class="btn tonal full state" data-close type="button">Отмена</button>
     <button class="btn filled full state" id="wOk" type="button" disabled>Добавить</button>
-    <button class="btn text full state" id="wDel" type="button" hidden>Удалить</button>
-    <button class="btn text full state" data-close type="button">Отмена</button>
   </div>
 </div>
 
@@ -558,7 +615,7 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
 </div>
 
 <script>
-var APP_VERSION="1.6.0";
+var APP_VERSION="1.8.0";
 var wishes=[],gift=null,giftKey="",wf="all",cropBack=false;
 try{var _wf=localStorage.getItem("wf");if(_wf==="mine"||_wf==="all"||_wf==="other")wf=_wf}catch(e){}
 var tg=Telegram.WebApp;tg.ready();tg.expand();
@@ -1097,13 +1154,17 @@ function card(t){
       a.appendChild(act("Подтвердить","filled",function(){openRate(t)}));
     }
   }
-  if(role==="me"&&t.status==="open")a.appendChild(act("Выполнил","filled",function(b){
-    b.disabled=true;
-    call({action:"done",id:t.id}).then(function(d){
-      b.disabled=false;
-      if(!d&&lastErr&&lastErr.code==="NOT_ALL")openNotAll(t.id,lastErr.missing||[]);
+  if(role==="me"&&t.status==="open"){
+    var dn=act("Готово","tonal done",function(b){
+      b.disabled=true;
+      call({action:"done",id:t.id}).then(function(d){
+        b.disabled=false;
+        if(!d&&lastErr&&lastErr.code==="NOT_ALL")openNotAll(t.id,lastErr.missing||[]);
+      });
     });
-  }));
+    dn.insertAdjacentHTML("afterbegin",svg(ICON.ok));
+    a.appendChild(dn);
+  }
   if(a.childNodes.length)c.appendChild(a);
   return c}
 
@@ -1162,14 +1223,16 @@ function applyGift(){
   var key=gift?gift.url:"";
   if(key===giftKey)return;
   giftKey=key;
-  var b=$("nav").children[1];b.textContent="";b.appendChild(giftNode());
 }
 function renderWish(){
-  var F=$("wFilter");F.textContent="";
-  [["mine","Мои"],["all","Все"],["other",role==="me"?"Лера":"Тёма"]].forEach(function(f){
-    var b=mk("button",wf===f[0]?"on":"",f[1]);b.type="button";
-    b.onclick=function(){wf=f[0];try{localStorage.setItem("wf",wf)}catch(e){}renderWish()};
-    F.appendChild(b);
+  var opts=[["mine","Мои"],["all","Все"],["other",role==="me"?"Лера":"Тёма"]];
+  $("fLab").textContent=(opts.filter(function(f){return f[0]===wf})[0]||opts[1])[1];
+  var M=$("fMenu");M.textContent="";
+  opts.forEach(function(f){
+    var b=mk("button","fopt state"+(wf===f[0]?" on":""),f[1]);b.type="button";
+    b.setAttribute("role","option");b.setAttribute("aria-selected",wf===f[0]?"true":"false");
+    b.onclick=function(){wf=f[0];try{localStorage.setItem("wf",wf)}catch(e){}setFilter(false);renderWish()};
+    M.appendChild(b);
   });
   var L=$("wishList");L.textContent="";
   var list=wishes.filter(function(w){return wf==="all"||(wf==="mine"?w.owner===role:w.owner!==role)});
@@ -1196,6 +1259,10 @@ function renderWish(){
   });
   L.appendChild(g);
 }
+function setFilter(open){$("fsel").classList.toggle("open",open);$("fBtn").setAttribute("aria-expanded",open?"true":"false")}
+$("fBtn").onclick=function(){setFilter(!$("fsel").classList.contains("open"))};
+document.addEventListener("pointerdown",function(ev){if($("fsel").classList.contains("open")&&!(ev.target.closest&&ev.target.closest(".fsel")))setFilter(false)},true);
+document.addEventListener("keydown",function(ev){if(ev.key==="Escape")setFilter(false)});
 var wishEdit=null,wPhoto={data:null,cur:"",removed:false};
 function syncWish(){$("wOk").disabled=!$("wTitle").value.trim()}
 function wThumbShow(){
@@ -1203,7 +1270,6 @@ function wThumbShow(){
   t.textContent="";
   if(src){var im=document.createElement("img");im.alt="";im.src=src;t.appendChild(im)}
   else t.appendChild(giftNode());
-  $("wPickT").textContent=src?"Заменить":"Добавить";
   $("wPhotoDel").hidden=!src;
 }
 function openWish(w){
@@ -1213,10 +1279,12 @@ function openWish(w){
   $("wTitle").value=w?w.title:"";$("wDesc").value=w?(w.desc||""):"";$("wUrl").value=w?(w.url||""):"";
   $("wOk").textContent=w?"Сохранить":"Добавить";
   $("wDel").hidden=!w;$("wHint").textContent="";
-  wThumbShow();syncWish();openSheet($("shWish"));
+  wThumbShow();syncWish();openSheet($("shWish"));wAuto();
 }
+function wAuto(){var t=$("wDesc");t.style.height="auto";t.style.height=Math.max(76,Math.min(150,t.scrollHeight))+"px"}
+$("wDesc").addEventListener("input",wAuto);
 $("wTitle").addEventListener("input",syncWish);
-$("wPick").onclick=function(){$("wFile").click()};
+$("wPick").onclick=$("wCam").onclick=function(){$("wFile").click()};
 $("wPhotoDel").onclick=function(){wPhoto.data=null;wPhoto.removed=true;wThumbShow()};
 
 /* ---------- обрезка фото ---------- */
@@ -1292,7 +1360,7 @@ var view="tasks",swapTm=0;
 function viewEl(v){return $(v==="tasks"?"vTasks":"vWish")}
 function setView(v){
   if(v===view)return;
-  hideTip();
+  hideTip();setFilter(false);
   var old=viewEl(view),nw=viewEl(v),fwd=v==="wish";
   view=v;
   [].forEach.call($("nav").children,function(b){b.classList.toggle("on",b.dataset.v===v)});
@@ -1369,35 +1437,65 @@ function addItem(name){
   for(var i=0;i<items.length;i++)if(items[i].toLowerCase()===k){$("prod").value="";sync();renderHints();return}
   if(items.length>=50)return;
   items.push(name);$("prod").value="";
-  renderItems();sync();renderHints();
+  renderItems();sync();renderHints();setTimeout(keepFormVisible,80);
 }
+var sugEdit=false,sugCount=0,lpT=0,lpX=0,lpY=0,lpFired=false;
+function sugHead(){var c=$("sugC");c.classList.toggle("done",sugEdit);c.textContent=sugEdit?"Готово":sugCount}
+function setSugEdit(on){sugEdit=!!on;$("hProd").classList.toggle("edit",sugEdit);sugHead()}
 function renderHints(){
   var P=$("hProd"),G=$("sugs");P.textContent="";
-  if(mode!=="shopping")return;
+  if(mode!=="shopping"){sugEdit=false;return}
   var v2=$("prod").value.trim().toLowerCase(),have={},keep=P.scrollTop;
   items.forEach(function(n){have[n.toLowerCase()]=1});
   var list=(sug.product||[]).filter(function(s){var l=s.toLowerCase();return !have[l]&&(!v2||l.indexOf(v2)!==-1)}).slice(0,40);
+  sugCount=list.length;
+  if(!list.length||!sugOpen)sugEdit=false;
   G.hidden=!list.length;
-  $("sugC").textContent=list.length;
+  P.classList.toggle("edit",sugEdit);
+  sugHead();
   $("sugT").setAttribute("aria-expanded",sugOpen?"true":"false");
   G.classList.toggle("open",sugOpen);
   P.hidden=!sugOpen;
   list.forEach(function(s){
-    var w=mk("span","chip-w");
-    var c=mk("button","chip-q state");c.type="button";
-    c.insertAdjacentHTML("afterbegin",svg(ICON.plus));c.appendChild(mk("span",null,s));
-    c.onclick=function(){addItem(s)};
-    var x=mk("button","chip-x state");x.type="button";x.setAttribute("aria-label","Удалить подсказку: "+s);x.innerHTML=svg(ICON.x);
-    x.onclick=function(){
+    var w=mk("span","hw");
+    var c=mk("button","hint state");c.type="button";c.appendChild(mk("span",null,s));
+    c.onclick=function(){
+      if(lpFired){lpFired=false;return}
+      if(sugEdit)return;
+      addItem(s);
+    };
+    c.addEventListener("pointerdown",function(ev){
+      if(sugEdit)return;
+      lpFired=false;lpX=ev.clientX;lpY=ev.clientY;clearTimeout(lpT);
+      lpT=setTimeout(function(){lpFired=true;setSugEdit(true);try{tg.HapticFeedback.impactOccurred("medium")}catch(e){}},450);
+    });
+    ["pointerup","pointercancel","pointerleave"].forEach(function(n){c.addEventListener(n,function(){clearTimeout(lpT)})});
+    c.addEventListener("pointermove",function(ev){if(Math.abs(ev.clientX-lpX)>10||Math.abs(ev.clientY-lpY)>10)clearTimeout(lpT)});
+    c.addEventListener("contextmenu",function(ev){ev.preventDefault()});
+    var x=mk("button","hx");x.type="button";x.setAttribute("aria-label","Удалить подсказку: "+s);x.innerHTML=svg(ICON.x);
+    x.onclick=function(ev){
+      ev.stopPropagation();
+      try{tg.HapticFeedback.impactOccurred("light")}catch(e){}
+      w.classList.add("gone");
       sug.product=(sug.product||[]).filter(function(p){return p!==s});
-      renderHints();
       call({action:"unsuggest",kind:"product",text:s});
+      setTimeout(renderHints,200);
     };
     w.appendChild(c);w.appendChild(x);P.appendChild(w);
   });
   P.scrollTop=keep;
 }
-$("sugT").onclick=function(){sugOpen=!sugOpen;renderHints()};
+$("sugT").onclick=function(){
+  if(sugEdit){setSugEdit(false);return}
+  sugOpen=!sugOpen;renderHints();
+  if(sugOpen)setTimeout(keepFormVisible,120);
+};
+document.addEventListener("pointerdown",function(ev){
+  if(!sugEdit)return;
+  if(ev.target.closest&&(ev.target.closest(".hw")||ev.target.closest("#sugT")))return;
+  setSugEdit(false);
+},true);
+document.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&sugEdit)setSugEdit(false)});
 $("title").addEventListener("input",function(){sync();renderHints()});
 $("prod").addEventListener("input",function(){if($("prod").value.trim())sugOpen=true;sync();renderHints()});
 $("prod").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();addItem($("prod").value)}});
@@ -1433,7 +1531,32 @@ function openForm(){
   var f=$("form");f.classList.remove("formin");void f.offsetWidth;if(!reduce)f.classList.add("formin");
 }
 function closeForm(){resetForm();formOpen=false;applyForm()}
-$("newBtn").onclick=function(){openForm();setTimeout(function(){try{$("title").focus()}catch(e){}},60)};
+function navTopY(){var n=$("nav");return n.hidden?innerHeight:Math.min(innerHeight,n.getBoundingClientRect().top)}
+function centerForm(){
+  var f=$("form");if(f.hidden)return;
+  var r=f.getBoundingClientRect(),vis=navTopY()-12,h=r.height;
+  var y=h>vis-24?r.top-12:r.top-(vis-h)/2;
+  if(Math.abs(y)>4)scrollBy({top:y,behavior:reduce?"auto":"smooth"});
+}
+function keepFormVisible(){
+  var f=$("form");if(f.hidden)return;
+  var r=f.getBoundingClientRect(),dy=r.bottom-(navTopY()-12),up=Math.min(dy,r.top-12);
+  if(dy>0&&up>0)scrollBy({top:up,behavior:reduce?"auto":"smooth"});
+}
+var fcT=0;
+$("form").addEventListener("focusin",function(){
+  clearTimeout(fcT);
+  fcT=setTimeout(function(){
+    var a=document.activeElement;if(!a||!$("form").contains(a))return;
+    var r=a.getBoundingClientRect();
+    if(r.top<12||r.bottom>navTopY()-12)a.scrollIntoView({block:"center",behavior:reduce?"auto":"smooth"});
+  },380);
+});
+$("newBtn").onclick=function(){
+  openForm();
+  setTimeout(centerForm,80);
+  setTimeout(function(){try{$("title").focus({preventScroll:true})}catch(e){}},120);
+};
 $("fCancel").onclick=closeForm;
 
 function submit(){
