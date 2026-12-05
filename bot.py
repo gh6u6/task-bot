@@ -1,6 +1,7 @@
 import asyncio
 import hashlib
 import hmac
+import html
 import json
 import os
 import sqlite3
@@ -8,6 +9,8 @@ import time
 from urllib.parse import parse_qsl
 
 from aiogram import Bot, Dispatcher
+from aiogram.client.default import DefaultBotProperties
+from aiogram.enums import ParseMode
 from aiogram.filters import Command, CommandStart
 from aiogram.types import MenuButtonWebApp, Message, WebAppInfo
 from aiohttp import web
@@ -33,8 +36,29 @@ CREATE TABLE IF NOT EXISTS tasks(
 )
 db.commit()
 
-bot = Bot(TOKEN)
+bot = Bot(TOKEN, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
 dp = Dispatcher()
+
+# ---------- кастомные эмодзи ----------
+# (id кастомного эмодзи, обычный эмодзи на случай, если Telegram не покажет кастомный)
+EMOJI = {
+    "new": ("5445128296276718145", "📝"),
+    "done": ("5447242579827523388", "✅"),
+    "confirm": ("5444887644964159628", "🎉"),
+    "redo": ("5445365692004071819", "↩️"),
+    "soon": ("5445350406215465190", "⏰"),
+    "overdue": ("5474338373151781669", "⌛"),
+}
+
+
+def e(name):
+    eid, fallback = EMOJI[name]
+    return f'<tg-emoji emoji-id="{eid}">{fallback}</tg-emoji>'
+
+
+def q(text):
+    """Экранирует пользовательский текст для HTML-разметки."""
+    return html.escape(str(text))
 
 
 # ---------- helpers ----------
@@ -65,8 +89,8 @@ async def notify(role, text):
     if uid:
         try:
             await bot.send_message(uid, text)
-        except Exception as e:
-            print("notify error:", e)
+        except Exception as ex:
+            print("notify error:", ex)
 
 
 def all_tasks():
@@ -99,7 +123,7 @@ async def api(request):
 
     if action == "add":
         if role != "her":
-            return fail("Задачи ставит только она", 403)
+            return fail("Задачи ставит только Лера", 403)
         title = str(body.get("title", "")).strip()[:120]
         if not title:
             return fail("Пустая задача")
@@ -107,7 +131,7 @@ async def api(request):
         due = int(due) if isinstance(due, (int, float)) else None
         db.execute("INSERT INTO tasks(title, due) VALUES(?, ?)", (title, due))
         db.commit()
-        await notify("me", f"📝 Новая задача: {title}")
+        await notify("me", f"{e('new')} Новая задача: {q(title)}")
 
     elif action in ("done", "confirm", "redo", "remove"):
         t = db.execute("SELECT id, title, status FROM tasks WHERE id=?", (body.get("id"),)).fetchone()
@@ -118,20 +142,20 @@ async def api(request):
             if role != "me" or status != "open":
                 return fail("Так нельзя", 403)
             db.execute("UPDATE tasks SET status='done' WHERE id=?", (tid,))
-            await notify("her", f"✅ Тёма сделал: {title}. Подтверди в приложении")
+            await notify("her", f"{e('done')} Тёма сделал: {q(title)}. Подтверди в приложении")
         elif action == "confirm":
             if role != "her" or status != "done":
                 return fail("Так нельзя", 403)
             db.execute("UPDATE tasks SET status='confirmed' WHERE id=?", (tid,))
-            await notify("me", f"🎉 Подтвердила: {title}")
+            await notify("me", f"{e('confirm')} Лера подтвердила: {q(title)}")
         elif action == "redo":
             if role != "her" or status != "done":
                 return fail("Так нельзя", 403)
             db.execute("UPDATE tasks SET status='open', reminded=0 WHERE id=?", (tid,))
-            await notify("me", f"↩️ Не засчитано: {title}")
+            await notify("me", f"{e('redo')} Лера не засчитала: {q(title)}")
         else:
             if role != "her":
-                return fail("Удаляет только она", 403)
+                return fail("Удаляет только Лера", 403)
             db.execute("DELETE FROM tasks WHERE id=?", (tid,))
         db.commit()
 
@@ -139,7 +163,7 @@ async def api(request):
 
 
 # ---------- bot ----------
-HELP = "Тёма, отправь /me\nДевушка, отправь /her\nПотом открой приложение кнопкой «Задачи» рядом с полем ввода."
+HELP = "Тёма, отправь /me\nЛера, отправь /her\nПотом открой приложение кнопкой «Задачи» рядом с полем ввода."
 
 
 @dp.message(CommandStart())
@@ -166,15 +190,15 @@ async def reminders():
             rows = db.execute("SELECT id, title, due, reminded, overdue FROM tasks WHERE status='open' AND due IS NOT NULL").fetchall()
             for tid, title, due, rem, ovr in rows:
                 if not rem and 0 < due - now <= 1800:
-                    await notify("me", f"⏰ Меньше 30 минут: {title}")
+                    await notify("me", f"{e('soon')} Меньше 30 минут: {q(title)}")
                     db.execute("UPDATE tasks SET reminded=1 WHERE id=?", (tid,))
                 if not ovr and due < now:
-                    await notify("me", f"⌛ Просрочено: {title}")
-                    await notify("her", f"⌛ Просрочено: {title}")
+                    await notify("me", f"{e('overdue')} Просрочено: {q(title)}")
+                    await notify("her", f"{e('overdue')} Просрочено: {q(title)}")
                     db.execute("UPDATE tasks SET overdue=1 WHERE id=?", (tid,))
             db.commit()
-        except Exception as e:
-            print("reminder error:", e)
+        except Exception as ex:
+            print("reminder error:", ex)
         await asyncio.sleep(60)
 
 
@@ -191,8 +215,8 @@ async def main():
     if APP_URL:
         try:
             await bot.set_chat_menu_button(menu_button=MenuButtonWebApp(text="Задачи", web_app=WebAppInfo(url=APP_URL)))
-        except Exception as e:
-            print("menu button error:", e)
+        except Exception as ex:
+            print("menu button error:", ex)
     asyncio.create_task(reminders())
     await dp.start_polling(bot)
 
