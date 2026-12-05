@@ -226,12 +226,12 @@ button.tile:focus-visible{outline:3px solid var(--md-primary);outline-offset:-3p
 .prog{display:flex;align-items:center;gap:10px;margin:0 4px 6px;font-size:13px;line-height:18px;letter-spacing:.2px;color:var(--md-on-surface-variant)}
 .track{flex:1;height:6px;border-radius:3px;background:var(--md-surface-container-highest);overflow:hidden}
 .fill{height:100%;border-radius:3px;background:var(--md-accent);transition:width .3s var(--emphasized)}
-.ptog{all:unset;box-sizing:border-box;position:relative;overflow:hidden;display:grid;grid-template-columns:1fr auto;align-items:center;row-gap:8px;column-gap:10px;width:100%;padding:6px 8px 8px;margin:0 0 2px;border-radius:12px;cursor:pointer;touch-action:manipulation;font-size:14px;line-height:20px;font-weight:500;letter-spacing:.1px;color:var(--md-on-surface);-webkit-user-select:none;user-select:none}
-.ptog>span{grid-column:1;grid-row:1}
-.ptog .track{grid-column:1/-1;grid-row:2;flex:none}
-.ptog .chev{grid-column:2;grid-row:1;color:var(--md-on-surface-variant)}
+.ptog{all:unset;box-sizing:border-box;position:relative;overflow:hidden;flex:none;display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 8px 0 12px;border-radius:999px;background:var(--md-surface-container-highest);color:var(--md-on-surface-variant);font:500 13px/18px var(--font);letter-spacing:.1px;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.ptog .chev{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s var(--emphasized)}
+.ptog.closed .chev{transform:rotate(-90deg)}
+.shop .track{margin:2px 2px 6px}
+.card .top{align-items:center}
 .ptog:focus-visible{outline:3px solid var(--md-primary);outline-offset:-3px}
-.ptog .chev{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s var(--emphasized)}
 .shop.closed .ptog{margin-bottom:0}
 .shop.closed .ptog .chev{transform:rotate(-90deg)}
 .shop.closed .irow{display:none}
@@ -323,6 +323,22 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
 .sheet .pick{background:var(--md-surface-container-highest)}
 .sheet .pick .ic{background:var(--md-surface-container-high);overflow:hidden}
 .pick .ic img{width:100%;height:100%;object-fit:cover;display:block}
+.seg.three{grid-template-columns:repeat(3,1fr);margin:0 0 12px}
+#shWish,#shCrop{overflow-y:auto;overscroll-behavior:contain}
+.gem{object-fit:contain;display:block;pointer-events:none}
+.navb .gem{width:28px;height:28px}
+.wimg .gem{width:44px;height:44px}
+.pick .ic .gem{width:26px;height:26px}
+.wdesc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cropwrap{display:flex;justify-content:center;margin:0 0 12px}
+.cropbox{position:relative;overflow:hidden;border-radius:20px;background:#000;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
+.cropbox img{position:absolute;left:0;top:0;max-width:none;display:block;pointer-events:none;transform-origin:0 0;will-change:transform}
+.cropbox::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(to right,transparent calc(33.33% - .5px),rgba(255,255,255,.3) calc(33.33% - .5px),rgba(255,255,255,.3) calc(33.33% + .5px),transparent calc(33.33% + .5px),transparent calc(66.66% - .5px),rgba(255,255,255,.3) calc(66.66% - .5px),rgba(255,255,255,.3) calc(66.66% + .5px),transparent calc(66.66% + .5px)),linear-gradient(to bottom,transparent calc(33.33% - .5px),rgba(255,255,255,.3) calc(33.33% - .5px),rgba(255,255,255,.3) calc(33.33% + .5px),transparent calc(33.33% + .5px),transparent calc(66.66% - .5px),rgba(255,255,255,.3) calc(66.66% - .5px),rgba(255,255,255,.3) calc(66.66% + .5px),transparent calc(66.66% + .5px))}
+.zoom{-webkit-appearance:none;appearance:none;display:block;width:100%;height:28px;margin:0 0 12px;background:transparent;outline:0}
+.zoom::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--md-surface-container-highest)}
+.zoom::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-10px;border-radius:50%;border:0;background:var(--md-accent)}
+.zoom::-moz-range-track{height:4px;border-radius:2px;background:var(--md-surface-container-highest)}
+.zoom::-moz-range-thumb{width:24px;height:24px;border-radius:50%;border:0;background:var(--md-accent)}
 .wc{display:flex;gap:12px;align-items:stretch;padding:10px 12px}
 .wimg{flex:none;width:76px;height:76px;border-radius:14px;background:var(--md-surface-container-highest);display:grid;place-items:center;overflow:hidden}
 .wimg img{width:100%;height:100%;object-fit:cover;display:block}
@@ -414,6 +430,7 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
   <div id="list"></div>
   </div>
   <div id="vWish" hidden>
+    <div class="seg three" id="wFilter" role="tablist"></div>
     <div id="wishList"></div>
   </div>
   <div class="ver" id="ver"></div>
@@ -485,6 +502,7 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
   <div class="grab"></div>
   <h2 id="wH">Новая хотелка</h2>
   <div class="field slim"><input id="wTitle" placeholder=" " maxlength="120" autocomplete="off" autocapitalize="sentences"><label for="wTitle">Название</label></div>
+  <div class="field slim"><input id="wDesc" placeholder=" " maxlength="300" autocomplete="off" autocapitalize="sentences"><label for="wDesc">Описание</label></div>
   <div class="field slim"><input id="wUrl" placeholder=" " maxlength="500" autocomplete="off" inputmode="url" autocapitalize="off"><label for="wUrl">Ссылка (необязательно)</label></div>
   <div class="wrow">
     <button class="pick state" id="wPick" type="button"><span class="ic" id="wThumb"></span><span class="tx"><small>Фото</small><b id="wPickT">Добавить</b></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6.5 5.5 5.5-5.5 5.5"/></svg></button>
@@ -496,6 +514,19 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
     <button class="btn filled full state" id="wOk" type="button" disabled>Добавить</button>
     <button class="btn text full state" id="wDel" type="button" hidden>Удалить</button>
     <button class="btn text full state" data-close type="button">Отмена</button>
+  </div>
+</div>
+
+<!-- обрезка -->
+<div class="sheet" id="shCrop" role="dialog" aria-modal="true" aria-labelledby="cropH" aria-hidden="true">
+  <div class="grab"></div>
+  <h2 id="cropH">Обрезка</h2>
+  <p class="shsub c">Двигай фото пальцем и выбери масштаб</p>
+  <div class="cropwrap" id="cropWrap"><div class="cropbox" id="cropBox"><img id="cropImg" alt=""></div></div>
+  <input type="range" class="zoom" id="cropZ" min="0" max="100" value="0" aria-label="Масштаб">
+  <div class="sh-act">
+    <button class="btn filled full state" id="cropOk" type="button">Готово</button>
+    <button class="btn text full state" id="cropNo" type="button">Отмена</button>
   </div>
 </div>
 
@@ -527,8 +558,9 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
 </div>
 
 <script>
-var APP_VERSION="1.5.0";
-var wishes=[];
+var APP_VERSION="1.6.0";
+var wishes=[],gift=null,giftKey="",wf="all",cropBack=false;
+try{var _wf=localStorage.getItem("wf");if(_wf==="mine"||_wf==="all"||_wf==="other")wf=_wf}catch(e){}
 var tg=Telegram.WebApp;tg.ready();tg.expand();
 try{tg.disableVerticalSwipes()}catch(e){}
 var root=document.documentElement;
@@ -647,6 +679,7 @@ function closeSheet(){
   el.classList.remove("on");el.setAttribute("aria-hidden","true");
   resetDrag(el);
   try{tg.BackButton.offClick(closeSheet);tg.BackButton.hide()}catch(e){}
+  if(el.id==="shCrop"&&cropBack){cropBack=false;openSheet($("shWish"))}
 }
 scrim.addEventListener("click",function(){if(ready)closeSheet()});
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closeSheet()});
@@ -843,7 +876,7 @@ function call(input,quiet){
     pend=null;apply(x.d);render();return x.d
   }).catch(function(){showErr("Нет связи с сервером");return null})}
 function apply(d){
-  role=d.role;viewAs=!!d.preview;tasks=d.tasks;wishes=d.wishes||[];rating=d.rating;rhist=d.history||[];moodv=d.mood;
+  role=d.role;viewAs=!!d.preview;tasks=d.tasks;wishes=d.wishes||[];gift=d.gift||null;rating=d.rating;rhist=d.history||[];moodv=d.mood;
   if(d.suggest)sug=d.suggest}
 
 function act(txt,cls,fn){
@@ -990,18 +1023,18 @@ function shopBlock(t){
   var closed=shopClosed[t.id]!==undefined?shopClosed[t.id]:true;
   var box=mk("div","shop"+(closed?" closed":"")),got=0;
   t.items.forEach(function(i){if(i.got)got++});
-  var pr=mk("button","ptog state");pr.type="button";
+  var pr=mk("button","ptog state"+(closed?" closed":""));pr.type="button";
   pr.setAttribute("aria-expanded",closed?"false":"true");
   pr.appendChild(mk("span",null,got+" из "+t.items.length));
-  var tr=mk("div","track"),fl=mk("div","fill");fl.style.width=(t.items.length?Math.round(got/t.items.length*100):0)+"%";
-  tr.appendChild(fl);pr.appendChild(tr);
   pr.insertAdjacentHTML("beforeend",'<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 9.5 5.5 5.5 5.5-5.5"/></svg>');
   pr.onclick=function(){
     var c=!box.classList.contains("closed");
-    box.classList.toggle("closed",c);shopClosed[t.id]=c;
+    box.classList.toggle("closed",c);pr.classList.toggle("closed",c);shopClosed[t.id]=c;
     pr.setAttribute("aria-expanded",c?"false":"true");
   };
-  box.appendChild(pr);
+  var tr=mk("div","track"),fl=mk("div","fill");
+  fl.style.width=(t.items.length?Math.round(got/t.items.length*100):0)+"%";
+  tr.appendChild(fl);box.appendChild(tr);
   var can=role==="me"&&t.status==="open";
   t.items.forEach(function(it){
     var r=mk(can?"button":"div","irow"+(it.got?" got":"")+(can?" state":""));
@@ -1012,7 +1045,7 @@ function shopBlock(t){
     if(can)r.onclick=function(){it.got=!it.got;render();call({action:"toggle",id:t.id,item_id:it.id,got:it.got})};
     box.appendChild(r);
   });
-  return box}
+  return {tog:pr,box:box}}
 
 /* срок: по умолчанию «осталось …», точная дата по нажатию */
 function setDl(dl,t){dl.classList.add("left");dl.dataset.due=t.due;dl.textContent=leftText(t.due)}
@@ -1054,7 +1087,7 @@ function card(t){
   b.appendChild(d);
   if(t.status==="confirmed"&&t.rating){var cs=mk("div","cs");cs.appendChild(mk("span","chip","★\u00a0"+t.rating));b.appendChild(cs)}
   row.appendChild(lead(ic));row.appendChild(b);r.appendChild(row);c.appendChild(r);
-  if(t.kind==="shopping")c.appendChild(shopBlock(t));
+  if(t.kind==="shopping"){var sb=shopBlock(t);r.appendChild(sb.tog);c.appendChild(sb.box)}
   var a=mk("div","act");
   if(role==="her"){
     a.appendChild(act("Удалить","text",function(){openDel(t)}));
@@ -1117,21 +1150,46 @@ function renderList(){
 /* ---------- хотелки ---------- */
 function hostOf(u){try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){return ""}}
 function openUrl(u){try{tg.openLink(u)}catch(e){window.open(u,"_blank")}}
+function giftNode(){
+  if(!gift){var d=document.createElement("div");d.innerHTML=svg(ICON.gift);return d.firstChild}
+  var el;
+  if(gift.kind==="video"){
+    el=document.createElement("video");el.muted=true;el.loop=true;el.autoplay=true;el.playsInline=true;
+    el.setAttribute("playsinline","");el.setAttribute("muted","");el.src=gift.url;
+  }else{el=document.createElement("img");el.alt="";el.src=gift.url}
+  el.className="gem";return el}
+function applyGift(){
+  var key=gift?gift.url:"";
+  if(key===giftKey)return;
+  giftKey=key;
+  var b=$("nav").children[1];b.textContent="";b.appendChild(giftNode());
+}
 function renderWish(){
+  var F=$("wFilter");F.textContent="";
+  [["mine","Мои"],["all","Все"],["other",role==="me"?"Лера":"Тёма"]].forEach(function(f){
+    var b=mk("button",wf===f[0]?"on":"",f[1]);b.type="button";
+    b.onclick=function(){wf=f[0];try{localStorage.setItem("wf",wf)}catch(e){}renderWish()};
+    F.appendChild(b);
+  });
   var L=$("wishList");L.textContent="";
-  if(!wishes.length){L.appendChild(mk("div","empty",role==="her"?"Нажми +, чтобы добавить хотелку":"Пока пусто"));return}
+  var list=wishes.filter(function(w){return wf==="all"||(wf==="mine"?w.owner===role:w.owner!==role)});
+  if(!list.length){L.appendChild(mk("div","empty",wf==="other"?"Пока пусто":"Пусто. Нажми +, чтобы добавить хотелку"));return}
   var g=mk("div","group");
-  wishes.forEach(function(w){
+  list.forEach(function(w){
     var c=mk("div","card wc"),im=mk("div","wimg");
     if(w.image){
-      var img=document.createElement("img");img.alt="";img.referrerPolicy="no-referrer";img.loading="lazy";
-      img.onerror=function(){im.textContent="";im.innerHTML=svg(ICON.gift)};
+      var img=document.createElement("img");img.alt="";img.loading="lazy";
+      img.onerror=function(){im.textContent="";im.appendChild(giftNode())};
       img.src=w.image;im.appendChild(img);
-    }else im.innerHTML=svg(ICON.gift);
+    }else im.appendChild(giftNode());
     var b=mk("div","wbody");b.appendChild(mk("div","t",w.title));
-    var h=hostOf(w.url||"");if(h)b.appendChild(mk("div","d",h));
+    if(w.desc)b.appendChild(mk("div","desc wdesc",w.desc));
+    var meta=[];
+    if(wf==="all")meta.push(w.owner==="me"?"Тёма":"Лера");
+    var h=hostOf(w.url||"");if(h)meta.push(h);
+    if(meta.length)b.appendChild(mk("div","d",meta.join(" · ")));
     var a=mk("div","act");
-    if(role==="her")a.appendChild(act("Изменить","tonal",function(){openWish(w)}));
+    if(w.owner===role)a.appendChild(act("Изменить","tonal",function(){openWish(w)}));
     if(w.url)a.appendChild(act("Купить","filled",function(){openUrl(w.url)}));
     if(a.childNodes.length)b.appendChild(a);
     c.appendChild(im);c.appendChild(b);g.appendChild(c);
@@ -1144,57 +1202,91 @@ function wThumbShow(){
   var src=wPhoto.data||(wPhoto.removed?"":wPhoto.cur),t=$("wThumb");
   t.textContent="";
   if(src){var im=document.createElement("img");im.alt="";im.src=src;t.appendChild(im)}
-  else t.innerHTML=svg(ICON.gift);
+  else t.appendChild(giftNode());
   $("wPickT").textContent=src?"Заменить":"Добавить";
   $("wPhotoDel").hidden=!src;
-}
-/* сжатие фото: максимум 900 px по длинной стороне, JPEG */
-function compress(file){
-  return new Promise(function(res,rej){
-    var url=URL.createObjectURL(file),img=new Image();
-    img.onload=function(){
-      var w=img.naturalWidth,h=img.naturalHeight,k=Math.min(1,900/Math.max(w,h));
-      var c=document.createElement("canvas");c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
-      var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
-      URL.revokeObjectURL(url);
-      var q=.82,d=c.toDataURL("image/jpeg",q);
-      while(d.length>400000&&q>.4){q-=.1;d=c.toDataURL("image/jpeg",q)}
-      res(d);
-    };
-    img.onerror=function(){URL.revokeObjectURL(url);rej()};
-    img.src=url;
-  });
 }
 function openWish(w){
   wishEdit=w||null;
   wPhoto={data:null,cur:w?(w.image||""):"",removed:false};
   $("wH").textContent=w?"Изменить хотелку":"Новая хотелка";
-  $("wTitle").value=w?w.title:"";$("wUrl").value=w?(w.url||""):"";
+  $("wTitle").value=w?w.title:"";$("wDesc").value=w?(w.desc||""):"";$("wUrl").value=w?(w.url||""):"";
   $("wOk").textContent=w?"Сохранить":"Добавить";
   $("wDel").hidden=!w;$("wHint").textContent="";
   wThumbShow();syncWish();openSheet($("shWish"));
 }
-$("wUrl").addEventListener("input",syncWish);
 $("wTitle").addEventListener("input",syncWish);
 $("wPick").onclick=function(){$("wFile").click()};
+$("wPhotoDel").onclick=function(){wPhoto.data=null;wPhoto.removed=true;wThumbShow()};
+
+/* ---------- обрезка фото ---------- */
+var crop={img:null,url:"",x:0,y:0,scale:1,min:1,bw:0};
+function cropDraw(){
+  var w=crop.img.naturalWidth*crop.scale,h=crop.img.naturalHeight*crop.scale;
+  crop.x=Math.min(0,Math.max(crop.bw-w,crop.x));crop.y=Math.min(0,Math.max(crop.bw-h,crop.y));
+  var ci=$("cropImg");ci.style.width=w+"px";ci.style.height=h+"px";
+  ci.style.transform="translate("+crop.x+"px,"+crop.y+"px)";
+}
+function cropRefresh(){
+  var im=crop.img;if(!im)return;
+  var iw=im.naturalWidth,ih=im.naturalHeight;
+  var cx=crop.bw?(crop.bw/2-crop.x)/crop.scale:iw/2,cy=crop.bw?(crop.bw/2-crop.y)/crop.scale:ih/2;
+  var bw=Math.floor(Math.min($("cropWrap").clientWidth,340,innerHeight*.42));
+  if(bw<80)return;
+  $("cropBox").style.width=bw+"px";$("cropBox").style.height=bw+"px";
+  crop.bw=bw;crop.min=Math.max(bw/iw,bw/ih);
+  crop.scale=crop.min*(1+(+$("cropZ").value)*.03);
+  crop.x=bw/2-cx*crop.scale;crop.y=bw/2-cy*crop.scale;
+  cropDraw();
+}
+function openCrop(img,url){
+  crop.img=img;crop.url=url;crop.bw=0;crop.x=0;crop.y=0;crop.scale=1;
+  var ci=$("cropImg");ci.style.cssText="";ci.src=url;
+  $("cropZ").value=0;cropBack=true;openSheet($("shCrop"));
+  requestAnimationFrame(function(){requestAnimationFrame(cropRefresh)});
+}
 $("wFile").onchange=function(){
   var f=this.files&&this.files[0];this.value="";
   if(!f)return;
-  $("wHint").textContent="Сжимаю фото…";
-  compress(f).then(function(d){wPhoto.data=d;wPhoto.removed=false;$("wHint").textContent="";wThumbShow()},function(){$("wHint").textContent="Не удалось прочитать фото"});
+  var url=URL.createObjectURL(f),img=new Image();
+  img.onload=function(){$("wHint").textContent="";openCrop(img,url)};
+  img.onerror=function(){URL.revokeObjectURL(url);$("wHint").textContent="Не удалось прочитать фото"};
+  img.src=url;
 };
-$("wPhotoDel").onclick=function(){wPhoto.data=null;wPhoto.removed=true;wThumbShow()};
+var cdrag=null,cbox=$("cropBox");
+cbox.addEventListener("pointerdown",function(e){cdrag={x:e.clientX,y:e.clientY,ox:crop.x,oy:crop.y,id:e.pointerId};try{cbox.setPointerCapture(e.pointerId)}catch(x){}});
+cbox.addEventListener("pointermove",function(e){
+  if(!cdrag||e.pointerId!==cdrag.id||!crop.img)return;
+  crop.x=cdrag.ox+e.clientX-cdrag.x;crop.y=cdrag.oy+e.clientY-cdrag.y;cropDraw();
+});
+["pointerup","pointercancel"].forEach(function(n){cbox.addEventListener(n,function(){cdrag=null})});
+$("cropZ").addEventListener("input",cropRefresh);
+$("cropNo").onclick=function(){if(!ready)return;if(crop.url)URL.revokeObjectURL(crop.url);crop.img=null;closeSheet()};
+$("cropOk").onclick=function(){
+  if(!ready||!crop.img)return;
+  var s_=crop.scale,sx=-crop.x/s_,sy=-crop.y/s_,sw=crop.bw/s_;
+  var out=Math.max(1,Math.min(900,Math.round(sw)));
+  var c=document.createElement("canvas");c.width=out;c.height=out;
+  var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,out,out);
+  x.drawImage(crop.img,sx,sy,sw,sw,0,0,out,out);
+  var q=.82,d=c.toDataURL("image/jpeg",q);
+  while(d.length>400000&&q>.4){q-=.1;d=c.toDataURL("image/jpeg",q)}
+  wPhoto.data=d;wPhoto.removed=false;
+  if(crop.url)URL.revokeObjectURL(crop.url);crop.img=null;
+  closeSheet();wThumbShow();
+};
+
 $("wOk").onclick=function(){
   if(!ready)return;
   var b=this,lab=b.textContent;b.disabled=true;b.textContent="Сохраняю…";
-  var inp={action:wishEdit?"wish_edit":"wish_add",title:$("wTitle").value.trim(),url:$("wUrl").value.trim()};
+  var inp={action:wishEdit?"wish_edit":"wish_add",title:$("wTitle").value.trim(),desc:$("wDesc").value.trim(),url:$("wUrl").value.trim()};
   if(wishEdit)inp.id=wishEdit.id;
   if(wPhoto.data)inp.photo=wPhoto.data;else if(wPhoto.removed)inp.remove_photo=true;
   call(inp).then(function(d){b.textContent=lab;if(d)closeSheet();syncWish()});
 };
 $("wDel").onclick=function(){if(ready&&wishEdit)openDel(wishEdit,"wish_remove","Удалить хотелку?")};
 $("fab").onclick=function(){if(viewAs){showErr("Режим просмотра: действия отключены");return}openWish(null)};
-function applyFab(){$("fab").hidden=!(role==="her"&&view==="wish")}
+function applyFab(){$("fab").hidden=view!=="wish"}
 
 var view="tasks",swapTm=0;
 function viewEl(v){return $(v==="tasks"?"vTasks":"vWish")}
@@ -1238,7 +1330,7 @@ function render(){
   applyForm();
   renderTiles();
   renderList();
-  renderWish();applyFab();
+  applyGift();renderWish();applyFab();
   if(role==="her")renderHints();
   if(curSheet===$("shRating"))renderRating();
   first=false;

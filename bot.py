@@ -27,6 +27,8 @@ DB_PATH = os.getenv("DB_PATH", os.path.join(BASE, "tasks.db"))
 IMG_DIR = os.path.join(os.path.dirname(os.path.abspath(DB_PATH)), "wish_img")
 os.makedirs(IMG_DIR, exist_ok=True)
 TOKEN_RE = re.compile(r"^[0-9a-f]{32}$")
+GIFT_EMOJI_ID = "5805298713211447980"
+GIFT = {"url": "", "kind": ""}
 TZ_HOURS = int(os.getenv("TZ_HOURS", "3"))  # часовой пояс для времени в уведомлениях (по умолчанию Москва)
 
 db = sqlite3.connect(DB_PATH)
@@ -88,6 +90,10 @@ for _name, _ddl in (
 # режим просмотра за Леру (скрытая команда /herview)
 if "preview" not in {r[1] for r in db.execute("PRAGMA table_info(users)")}:
     db.execute("ALTER TABLE users ADD COLUMN preview INTEGER NOT NULL DEFAULT 0")
+_wh = {r[1] for r in db.execute("PRAGMA table_info(wishes)")}
+for _name, _ddl in (("descr", "TEXT"), ("owner", "TEXT NOT NULL DEFAULT 'her'")):
+    if _name not in _wh:
+        db.execute(f"ALTER TABLE wishes ADD COLUMN {_name} {_ddl}")
 db.commit()
 
 bot = Bot(TOKEN, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
@@ -108,7 +114,7 @@ EMOJI = {
     "warn": ("5350734660391432462", "⚠️"),
     "rate": ("5994378914636500516", "📈"),
     "ask": ("", "💬"),
-    "wish": ("", "🎁"),
+    "wish": ("5805298713211447980", "🎁"),
 }
 
 MOODS = {
@@ -249,8 +255,15 @@ def suggestions():
 
 def all_wishes():
     return [
-        {"id": i, "title": t, "url": u or "", "image": f"/wimg/{im}" if im and TOKEN_RE.match(im) else ""}
-        for i, t, u, im in db.execute("SELECT id, title, url, image FROM wishes ORDER BY id DESC")
+        {
+            "id": i,
+            "title": t,
+            "url": u or "",
+            "image": f"/wimg/{im}" if im and TOKEN_RE.match(im) else "",
+            "desc": d or "",
+            "owner": o,
+        }
+        for i, t, u, im, d, o in db.execute("SELECT id, title, url, image, descr, owner FROM wishes ORDER BY id DESC")
     ]
 
 
@@ -312,6 +325,7 @@ def state(role, preview=False):
         "history": history(),
         "mood": mood_info(),
         "wishes": all_wishes(),
+        "gift": GIFT if GIFT["url"] else None,
     }
     if view == "her":
         st["suggest"] = suggestions()
@@ -333,6 +347,32 @@ async def wimg(request):
     if not TOKEN_RE.match(name) or not os.path.isfile(path):
         raise web.HTTPNotFound()
     return web.FileResponse(path, headers={"Cache-Control": "public, max-age=31536000, immutable"})
+
+
+async def emoji_file(request):
+    name = request.match_info["name"]
+    path = os.path.join(IMG_DIR, name)
+    if name not in ("gift.webm", "gift.webp") or not os.path.isfile(path):
+        raise web.HTTPNotFound()
+    return web.FileResponse(path, headers={"Cache-Control": "public, max-age=86400"})
+
+
+async def load_gift():
+    """Скачивает кастомный эмодзи-подарок, чтобы показывать его в приложении."""
+    try:
+        st = (await bot.get_custom_emoji_stickers([GIFT_EMOJI_ID]))[0]
+        if st.is_video:
+            fid, ext, kind = st.file_id, "webm", "video"
+        elif st.is_animated:
+            fid, ext, kind = (st.thumbnail.file_id if st.thumbnail else None), "webp", "img"
+        else:
+            fid, ext, kind = st.file_id, "webp", "img"
+        if not fid:
+            return
+        await bot.download(fid, destination=os.path.join(IMG_DIR, f"gift.{ext}"))
+        GIFT.update(url=f"/emoji/gift.{ext}?v={int(time.time())}", kind=kind)
+    except Exception as ex:
+        print("gift emoji error:", ex)
 
 
 async def api(request):
@@ -486,18 +526,11 @@ async def api(request):
             db.commit()
 
     elif action in ("wish_add", "wish_edit", "wish_remove"):
-        if role != "her":
-            return fail("Хотелки меняет только Лера", 403)
         title = " ".join(str(body.get("title", "")).split())[:120]
+        desc = str(body.get("desc", "")).strip()[:300]
         url = clean_url(body.get("url"))
         photo = body.get("photo")
-        if action == "wish_remove":
-            w = db.execute("SELECT image FROM wishes WHERE id=?", (body.get("id"),)).fetchone()
-            if w:
-                drop_image(w[0])
-                db.execute("DELETE FROM wishes WHERE id=?", (body.get("id"),))
-                db.commit()
-        elif action == "wish_add":
+        if action == "wish_add":
             if not title:
                 return fail("Впиши название")
             token = None
@@ -505,27 +538,41 @@ async def api(request):
                 token = save_image(photo)
                 if not token:
                     return fail("Не удалось сохранить фото")
-            db.execute("INSERT INTO wishes(title, url, image, ts) VALUES(?, ?, ?, ?)", (title, url or None, token, now))
+            db.execute(
+                "INSERT INTO wishes(title, url, image, ts, descr, owner) VALUES(?, ?, ?, ?, ?, ?)",
+                (title, url or None, token, now, desc or None, role),
+            )
             db.commit()
-            await notify("me", f"{e('wish')} Новая хотелка: {q(title)}")
+            who = "Тёма добавил" if role == "me" else "Лера добавила"
+            await notify("her" if role == "me" else "me", f"{e('wish')} {who} хотелку: {q(title)}")
         else:
-            w = db.execute("SELECT image FROM wishes WHERE id=?", (body.get("id"),)).fetchone()
+            w = db.execute("SELECT image, owner FROM wishes WHERE id=?", (body.get("id"),)).fetchone()
             if not w:
                 return fail("Хотелка не найдена", 404)
-            if not title:
-                return fail("Впиши название")
+            if w[1] != role:
+                return fail("Менять можно только свои хотелки", 403)
             image = w[0]
-            if photo:
-                token = save_image(photo)
-                if not token:
-                    return fail("Не удалось сохранить фото")
+            if action == "wish_remove":
                 drop_image(image)
-                image = token
-            elif body.get("remove_photo"):
-                drop_image(image)
-                image = None
-            db.execute("UPDATE wishes SET title=?, url=?, image=? WHERE id=?", (title, url or None, image, body.get("id")))
-            db.commit()
+                db.execute("DELETE FROM wishes WHERE id=?", (body.get("id"),))
+                db.commit()
+            else:
+                if not title:
+                    return fail("Впиши название")
+                if photo:
+                    token = save_image(photo)
+                    if not token:
+                        return fail("Не удалось сохранить фото")
+                    drop_image(image)
+                    image = token
+                elif body.get("remove_photo"):
+                    drop_image(image)
+                    image = None
+                db.execute(
+                    "UPDATE wishes SET title=?, url=?, image=?, descr=? WHERE id=?",
+                    (title, url or None, image, desc or None, body.get("id")),
+                )
+                db.commit()
 
     elif action == "mood":
         if role != "her":
@@ -667,6 +714,7 @@ async def main():
     app.router.add_get("/", index)
     app.router.add_post("/api", api)
     app.router.add_get("/wimg/{name}", wimg)
+    app.router.add_get("/emoji/{name}", emoji_file)
     runner = web.AppRunner(app)
     await runner.setup()
     await web.TCPSite(runner, "0.0.0.0", PORT).start()
@@ -674,6 +722,7 @@ async def main():
 
     await bot.delete_webhook()
     await set_menu()
+    await load_gift()
     for (uid,) in db.execute("SELECT tg_id FROM users").fetchall():
         await set_menu(uid)
     asyncio.create_task(reminders())
