@@ -98,14 +98,14 @@ button{font-family:inherit}
 .err.on{display:block}
 
 /* ===== кнопки ===== */
-.btn{all:unset;box-sizing:border-box;position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 20px;border-radius:20px;cursor:pointer;font:500 14px/20px var(--font);letter-spacing:.1px;touch-action:manipulation;transition:transform .2s var(--emphasized),opacity .2s var(--standard)}
+.btn{all:unset;box-sizing:border-box;position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 20px;border-radius:999px;cursor:pointer;font:500 15px/20px var(--font);letter-spacing:.1px;touch-action:manipulation;transition:transform .2s var(--emphasized),opacity .2s var(--standard)}
 .btn:active{transform:scale(.97)}
 .btn:disabled{opacity:.35;pointer-events:none}
 .btn.filled{background:var(--md-accent);color:var(--md-on-accent)}
 .btn.tonal{background:var(--md-secondary-container);color:var(--md-on-secondary-container)}
 .btn.text{color:var(--md-on-surface-variant);padding:0 14px}
-.btn.full{width:100%;height:56px;border-radius:20px;font-size:17px}
-.btn.sm{height:32px;padding:0 14px;border-radius:16px;font-size:13px}
+.btn.full{width:100%}
+.btn.sm{height:32px;padding:0 14px;border-radius:999px;font-size:13px}
 
 /* ===== плитки: рейтинг и настроение ===== */
 .group{display:flex;flex-direction:column;gap:4px}
@@ -131,10 +131,10 @@ button.tile:focus-visible{outline:3px solid var(--md-primary);outline-offset:-3p
 .ago{margin-left:6px;font-size:12px;font-weight:400;color:var(--md-on-surface-subtle)}
 .cap{font-size:12px;line-height:16px;letter-spacing:.3px;color:var(--md-on-surface-variant)}
 .moods{display:flex;gap:6px;margin-top:8px}
-.mb{appearance:none;-webkit-appearance:none;border:0;padding:0;flex:1;height:40px;border-radius:14px;background:var(--md-surface-container-highest);color:var(--md-on-surface);display:grid;place-items:center;cursor:pointer;touch-action:manipulation;transition:background .25s var(--emphasized),color .25s var(--emphasized),border-radius .25s var(--emphasized),transform .2s var(--emphasized)}
+.mb{appearance:none;-webkit-appearance:none;border:0;padding:0;flex:1;height:40px;border-radius:999px;background:var(--md-surface-container-highest);color:var(--md-on-surface);display:grid;place-items:center;cursor:pointer;touch-action:manipulation;transition:background .25s var(--emphasized),color .25s var(--emphasized),border-radius .25s var(--emphasized),transform .2s var(--emphasized)}
 .mb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .mb:active{transform:scale(.94)}
-.mb.sel{background:var(--md-accent);color:var(--md-on-accent);border-radius:20px}
+.mb.sel{background:var(--md-accent);color:var(--md-on-accent);border-radius:999px}
 
 /* ===== форма ===== */
 .form{background:var(--md-surface-container);border-radius:var(--shape-xl);padding:12px;margin:8px 0;display:flex;flex-direction:column;gap:8px}
@@ -164,15 +164,15 @@ button.tile:focus-visible{outline:3px solid var(--md-primary);outline-offset:-3p
 .hints{display:flex;gap:8px;overflow-x:auto;margin:0 -12px;padding:0 12px;scrollbar-width:none;touch-action:pan-x;overscroll-behavior-x:contain}
 .hints::-webkit-scrollbar{display:none}
 .hints:empty{display:none}
-.chip-q{all:unset;box-sizing:border-box;position:relative;overflow:hidden;flex:none;white-space:nowrap;height:36px;padding:0 16px;border-radius:12px;display:inline-flex;align-items:center;cursor:pointer;touch-action:manipulation;font:500 14px/20px var(--font);letter-spacing:.1px;background:var(--md-surface-container-highest);color:var(--md-on-surface)}
-.chip-w{flex:none;display:inline-flex;align-items:center;max-width:100%;height:40px;border-radius:14px;background:var(--md-surface-container-highest);overflow:hidden}
-.chip-w .chip-q{height:40px;min-width:0;background:transparent;border-radius:0;padding:0 6px 0 14px;color:var(--md-on-surface)}
+.chip-q{all:unset;box-sizing:border-box;position:relative;overflow:hidden;flex:none;white-space:nowrap;height:36px;padding:0 16px;border-radius:999px;display:inline-flex;align-items:center;cursor:pointer;touch-action:manipulation;font:500 14px/20px var(--font);letter-spacing:.1px;background:var(--md-surface-container-highest);color:var(--md-on-surface)}
+.chip-w{flex:none;display:inline-flex;align-items:center;max-width:100%;height:36px;border-radius:999px;background:var(--md-surface-container-highest);overflow:hidden}
+.chip-w .chip-q{height:36px;min-width:0;background:transparent;border-radius:0;padding:0 6px 0 14px;color:var(--md-on-surface)}
 .chip-w .chip-q span{overflow:hidden;text-overflow:ellipsis}
 .chip-w .chip-q svg{flex:none;width:16px;height:16px;margin-right:8px;opacity:.6;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
-.chip-x{all:unset;box-sizing:border-box;position:relative;overflow:hidden;flex:none;width:40px;height:40px;display:grid;place-items:center;cursor:pointer;touch-action:manipulation;color:var(--md-on-surface-subtle)}
+.chip-x{all:unset;box-sizing:border-box;position:relative;overflow:hidden;flex:none;width:36px;height:36px;display:grid;place-items:center;cursor:pointer;touch-action:manipulation;color:var(--md-on-surface-subtle)}
 .chip-x svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
 .sugs{display:flex;flex-direction:column;gap:8px}
-.sugt{all:unset;box-sizing:border-box;position:relative;overflow:hidden;display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:20px;cursor:pointer;touch-action:manipulation;font:500 14px/20px var(--font);letter-spacing:.1px;color:var(--md-on-surface-variant);background:var(--md-surface-container-high);-webkit-user-select:none;user-select:none}
+.sugt{all:unset;box-sizing:border-box;position:relative;overflow:hidden;display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:999px;cursor:pointer;touch-action:manipulation;font:500 14px/20px var(--font);letter-spacing:.1px;color:var(--md-on-surface-variant);background:var(--md-surface-container-high);-webkit-user-select:none;user-select:none}
 .sugt:focus-visible{outline:3px solid var(--md-primary);outline-offset:2px}
 .sugt .cnt{font-size:12px;line-height:16px;padding:2px 8px;border-radius:999px;background:var(--md-surface-container-highest);color:var(--md-on-surface)}
 .sugt .chev{margin-left:auto;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s var(--emphasized)}
@@ -181,7 +181,7 @@ button.tile:focus-visible{outline:3px solid var(--md-primary);outline-offset:-3p
 .sugp::-webkit-scrollbar{display:none}
 .items{display:flex;flex-wrap:wrap;gap:8px}
 .items:empty{display:none}
-.it{all:unset;box-sizing:border-box;position:relative;overflow:hidden;height:36px;padding:0 8px 0 14px;border-radius:12px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;touch-action:manipulation;font:500 14px/20px var(--font);letter-spacing:.1px;background:var(--md-accent);color:var(--md-on-accent);max-width:100%}
+.it{all:unset;box-sizing:border-box;position:relative;overflow:hidden;height:36px;padding:0 8px 0 14px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;touch-action:manipulation;font:500 14px/20px var(--font);letter-spacing:.1px;background:var(--md-accent);color:var(--md-on-accent);max-width:100%}
 .it span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .it svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;opacity:.7}
 
@@ -253,9 +253,7 @@ body.sheet-open .scrim{opacity:1;visibility:visible;pointer-events:auto;transiti
 .sheet h2{margin:0 8px 12px;font-size:22px;line-height:28px;font-weight:500;letter-spacing:0}
 .shsub{margin:-4px 8px 12px;font-size:15px;line-height:22px;letter-spacing:.1px;color:var(--md-on-surface-variant);text-wrap:balance;word-break:break-word}
 .shsub.c{text-align:center}
-.sh-act{display:flex;flex-direction:column;gap:4px}
-.sh-act .btn.full{height:56px}
-.sh-act .btn.text.full{height:48px;font-size:15px}
+.sh-act{display:flex;flex-direction:column;gap:8px}
 .warn{min-height:20px;margin:0 8px 8px;font-size:14px;line-height:20px;color:var(--md-on-surface-variant);text-align:center}
 
 /* срок */
@@ -295,7 +293,7 @@ body.sheet-open .scrim{opacity:1;visibility:visible;pointer-events:auto;transiti
 .big b{font-size:56px;line-height:60px;font-weight:500;letter-spacing:-1px}
 .big span{font-size:14px;line-height:20px;color:var(--md-on-surface-variant);text-align:center}
 .adj{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
-.adj .btn{height:48px;font-size:16px}
+.adj .btn{font-size:15px}
 .hist{max-height:28vh;overflow-y:auto;margin:0 -4px 8px;padding:0 4px;scrollbar-width:none;touch-action:pan-y;overscroll-behavior:contain}
 .hist::-webkit-scrollbar{display:none}
 .hrow{display:flex;align-items:center;gap:12px;padding:8px 4px}
@@ -307,7 +305,7 @@ body.sheet-open .scrim{opacity:1;visibility:visible;pointer-events:auto;transiti
 .hrow time{flex:none;font-size:12px;line-height:16px;color:var(--md-on-surface-subtle)}
 
 .card .row{gap:10px;align-items:center}
-.card .btn{height:28px;padding:0 12px;border-radius:14px;font:500 13px/18px var(--font)}
+.card .btn{height:32px;padding:0 14px;border-radius:999px;font:500 13px/18px var(--font)}
 .desc{margin-top:1px;font-size:13px;line-height:18px;letter-spacing:.1px;color:var(--md-on-surface-variant);word-break:break-word;white-space:pre-line}
 .nav{position:fixed;z-index:40;left:50%;bottom:max(14px,calc(env(safe-area-inset-bottom) + 6px));transform:translateX(-50%);display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--md-surface-container-high);box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .navb{all:unset;box-sizing:border-box;position:relative;overflow:hidden;width:64px;height:44px;padding:0;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;font:500 14px/20px var(--font);letter-spacing:.1px;color:var(--md-on-surface-variant);transition:background .25s var(--emphasized),color .25s var(--emphasized);-webkit-user-select:none;user-select:none}
@@ -315,6 +313,15 @@ body.sheet-open .scrim{opacity:1;visibility:visible;pointer-events:auto;transiti
 .navb.on{background:var(--md-accent);color:var(--md-on-accent)}
 .btn.wishadd{background:var(--md-surface-container-highest);color:var(--md-on-surface-subtle);margin-top:12px}
 button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:focus-visible{outline:none!important}
+.fab{appearance:none;-webkit-appearance:none;border:0;padding:0;position:fixed;z-index:40;right:max(16px,calc(50vw - 204px));bottom:max(14px,calc(env(safe-area-inset-bottom) + 6px));width:52px;height:52px;border-radius:50%;background:var(--md-accent);color:var(--md-on-accent);display:grid;place-items:center;cursor:pointer;touch-action:manipulation;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.fab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.wc{display:flex;gap:12px;align-items:stretch;padding:10px 12px}
+.wimg{flex:none;width:76px;height:76px;border-radius:14px;background:var(--md-surface-container-highest);display:grid;place-items:center;overflow:hidden}
+.wimg img{width:100%;height:100%;object-fit:cover;display:block}
+.wimg svg{width:28px;height:28px;fill:none;stroke:var(--md-on-surface-subtle);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wbody{flex:1;min-width:0;display:flex;flex-direction:column}
+.wc .t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.wc .act{margin-top:auto;padding-top:6px}
 .v-in-r{animation:vin-r .38s var(--emphasized-decel) both}
 .v-in-l{animation:vin-l .38s var(--emphasized-decel) both}
 .v-out-l{animation:vout-l .15s var(--standard) forwards}
@@ -399,9 +406,7 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
   <div id="list"></div>
   </div>
   <div id="vWish" hidden>
-    <div class="label">Виш-лист</div>
-    <div class="empty sm">Пока пусто</div>
-    <button class="btn full wishadd" id="wishAdd" type="button">Добавить</button>
+    <div id="wishList"></div>
   </div>
   <div class="ver" id="ver"></div>
 </main>
@@ -410,6 +415,7 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
   <button class="navb state on" data-v="tasks" type="button" aria-label="Задачи"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5"/><path d="m8.5 12.3 2.5 2.5 4.5-5"/></svg></button>
   <button class="navb state" data-v="wish" type="button" aria-label="Виш-лист"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="8" width="17" height="4" rx="1.5"/><path d="M5 12v6.5A2 2 0 0 0 7 20.5h10a2 2 0 0 0 2-2V12M12 8v12.5"/><path d="M12 8C10.6 4.6 6.9 4.2 6.6 6.2 6.4 7.6 8 8 12 8Zm0 0c1.4-3.4 5.1-3.8 5.4-1.8.2 1.4-1.4 1.8-5.4 1.8Z"/></svg></button>
 </nav>
+<button class="fab state" id="fab" type="button" hidden aria-label="Новая хотелка"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 <div class="scrim" id="scrim" aria-hidden="true"></div>
 
 <!-- срок -->
@@ -466,6 +472,20 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
   </div>
 </div>
 
+<!-- хотелка -->
+<div class="sheet" id="shWish" role="dialog" aria-modal="true" aria-labelledby="wH" aria-hidden="true">
+  <div class="grab"></div>
+  <h2 id="wH">Новая хотелка</h2>
+  <div class="field slim"><input id="wUrl" placeholder=" " maxlength="500" autocomplete="off" inputmode="url" autocapitalize="off"><label for="wUrl">Ссылка</label></div>
+  <div class="field slim"><input id="wTitle" placeholder=" " maxlength="120" autocomplete="off" autocapitalize="sentences"><label for="wTitle">Название</label></div>
+  <div class="warn" id="wHint"></div>
+  <div class="sh-act">
+    <button class="btn filled full state" id="wOk" type="button" disabled>Добавить</button>
+    <button class="btn text full state" id="wDel" type="button" hidden>Удалить</button>
+    <button class="btn text full state" data-close type="button">Отмена</button>
+  </div>
+</div>
+
 <!-- удаление -->
 <div class="sheet" id="shDel" role="dialog" aria-modal="true" aria-labelledby="delH" aria-hidden="true">
   <div class="grab"></div>
@@ -494,7 +514,8 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
 </div>
 
 <script>
-var APP_VERSION="1.3.0";
+var APP_VERSION="1.4.0";
+var wishes=[];
 var tg=Telegram.WebApp;tg.ready();tg.expand();
 try{tg.disableVerticalSwipes()}catch(e){}
 var root=document.documentElement;
@@ -526,7 +547,8 @@ var ICON={
   star:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
   minus:'<path d="M5 12h14"/>',
-  x:'<path d="m7 7 10 10M17 7 7 17"/>'
+  x:'<path d="m7 7 10 10M17 7 7 17"/>',
+  gift:'<rect x="3.5" y="8" width="17" height="4" rx="1.5"/><path d="M5 12v6.5A2 2 0 0 0 7 20.5h10a2 2 0 0 0 2-2V12M12 8v12.5"/><path d="M12 8C10.6 4.6 6.9 4.2 6.6 6.2 6.4 7.6 8 8 12 8Zm0 0c1.4-3.4 5.1-3.8 5.4-1.8.2 1.4-1.4 1.8-5.4 1.8Z"/>'
 };
 var MOODS=[["great","Отлично"],["good","Хорошо"],["meh","Так себе"],["tired","Устала"],["sad","Грустно"]];
 var FACE={
@@ -808,7 +830,7 @@ function call(input,quiet){
     pend=null;apply(x.d);render();return x.d
   }).catch(function(){showErr("Нет связи с сервером");return null})}
 function apply(d){
-  role=d.role;viewAs=!!d.preview;tasks=d.tasks;rating=d.rating;rhist=d.history||[];moodv=d.mood;
+  role=d.role;viewAs=!!d.preview;tasks=d.tasks;wishes=d.wishes||[];rating=d.rating;rhist=d.history||[];moodv=d.mood;
   if(d.suggest)sug=d.suggest}
 
 function act(txt,cls,fn){
@@ -938,12 +960,12 @@ $("allGo").onclick=function(){
 };
 
 /* ---------- удаление ---------- */
-var delId=null;
-function openDel(t){delId=t.id;$("delText").textContent=t.title;openSheet($("shDel"))}
+var delId=null,delAct="remove";
+function openDel(t,a,h){delId=t.id;delAct=a||"remove";$("delH").textContent=h||"Удалить задачу?";$("delText").textContent=t.title;openSheet($("shDel"))}
 $("delGo").onclick=function(){
   if(!ready||delId==null)return;
   var b=this;b.disabled=true;
-  call({action:"remove",id:delId}).then(function(d){b.disabled=false;if(d)closeSheet()});
+  call({action:delAct,id:delId}).then(function(d){b.disabled=false;if(d)closeSheet()});
 };
 
 /* ---------- карточки задач ---------- */
@@ -952,7 +974,7 @@ function lead(key){
   l.innerHTML=svg(ICON[key]);return l}
 
 function shopBlock(t){
-  var closed=shopClosed[t.id]!==undefined?shopClosed[t.id]:t.status==="confirmed";
+  var closed=shopClosed[t.id]!==undefined?shopClosed[t.id]:true;
   var box=mk("div","shop"+(closed?" closed":"")),got=0;
   t.items.forEach(function(i){if(i.got)got++});
   var pr=mk("button","ptog state");pr.type="button";
@@ -1079,6 +1101,54 @@ function renderList(){
   });
 }
 
+/* ---------- хотелки ---------- */
+function hostOf(u){try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){return ""}}
+function openUrl(u){try{tg.openLink(u)}catch(e){window.open(u,"_blank")}}
+function renderWish(){
+  var L=$("wishList");L.textContent="";
+  if(!wishes.length){L.appendChild(mk("div","empty",role==="her"?"Нажми +, чтобы добавить хотелку":"Пока пусто"));return}
+  var g=mk("div","group");
+  wishes.forEach(function(w){
+    var c=mk("div","card wc"),im=mk("div","wimg");
+    if(w.image){
+      var img=document.createElement("img");img.alt="";img.referrerPolicy="no-referrer";img.loading="lazy";
+      img.onerror=function(){im.textContent="";im.innerHTML=svg(ICON.gift)};
+      img.src=w.image;im.appendChild(img);
+    }else im.innerHTML=svg(ICON.gift);
+    var b=mk("div","wbody");b.appendChild(mk("div","t",w.title));
+    var h=hostOf(w.url||"");if(h)b.appendChild(mk("div","d",h));
+    var a=mk("div","act");
+    if(role==="her")a.appendChild(act("Изменить","tonal",function(){openWish(w)}));
+    if(w.url)a.appendChild(act("Купить","filled",function(){openUrl(w.url)}));
+    if(a.childNodes.length)b.appendChild(a);
+    c.appendChild(im);c.appendChild(b);g.appendChild(c);
+  });
+  L.appendChild(g);
+}
+var wishEdit=null;
+function syncWish(){$("wOk").disabled=!($("wUrl").value.trim()||$("wTitle").value.trim())}
+function openWish(w){
+  wishEdit=w||null;
+  $("wH").textContent=w?"Изменить хотелку":"Новая хотелка";
+  $("wUrl").value=w?(w.url||""):"";$("wTitle").value=w?w.title:"";
+  $("wOk").textContent=w?"Сохранить":"Добавить";
+  $("wDel").hidden=!w;
+  $("wHint").textContent=w?"":"Название и картинка подтянутся по ссылке";
+  syncWish();openSheet($("shWish"));
+}
+$("wUrl").addEventListener("input",syncWish);
+$("wTitle").addEventListener("input",syncWish);
+$("wOk").onclick=function(){
+  if(!ready)return;
+  var b=this,lab=b.textContent;b.disabled=true;b.textContent=wishEdit?"Сохраняю…":"Ищу товар…";
+  var inp={action:wishEdit?"wish_edit":"wish_add",url:$("wUrl").value.trim(),title:$("wTitle").value.trim()};
+  if(wishEdit)inp.id=wishEdit.id;
+  call(inp).then(function(d){b.textContent=lab;if(d)closeSheet();syncWish()});
+};
+$("wDel").onclick=function(){if(ready&&wishEdit)openDel(wishEdit,"wish_remove","Удалить хотелку?")};
+$("fab").onclick=function(){if(viewAs){showErr("Режим просмотра: действия отключены");return}openWish(null)};
+function applyFab(){$("fab").hidden=!(role==="her"&&view==="wish")}
+
 var view="tasks",swapTm=0;
 function viewEl(v){return $(v==="tasks"?"vTasks":"vWish")}
 function setView(v){
@@ -1092,6 +1162,9 @@ function setView(v){
   function show(){
     old.hidden=true;
     nw.hidden=false;scrollTo({top:0});
+    var tt=v==="wish"?"Виш-лист":"Задачи";
+    $("theme").textContent=tt;$("theme").setAttribute("aria-label",tt+": сменить тему");
+    applyFab();
     if(!reduce)nw.classList.add(fwd?"v-in-r":"v-in-l");
   }
   if(reduce){show();return}
@@ -1104,6 +1177,7 @@ function navFix(){
   if(innerHeight>fullH)fullH=innerHeight;
   var d=fullH-innerHeight;
   $("nav").style.transform="translate(-50%,"+(d>120?d:0)+"px)";
+  $("fab").style.transform="translateY("+(d>120?d:0)+"px)";
 }
 addEventListener("resize",navFix);
 [].forEach.call($("nav").children,function(b){b.onclick=function(){setView(b.dataset.v)}});
@@ -1117,6 +1191,7 @@ function render(){
   applyForm();
   renderTiles();
   renderList();
+  renderWish();applyFab();
   if(role==="her")renderHints();
   if(curSheet===$("shRating"))renderRating();
   first=false;

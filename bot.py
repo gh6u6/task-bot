@@ -2,18 +2,21 @@ import asyncio
 import hashlib
 import hmac
 import html
+import ipaddress
 import json
 import os
+import re
 import sqlite3
 import time
 from datetime import datetime, timedelta, timezone
-from urllib.parse import parse_qsl
+from urllib.parse import parse_qsl, urljoin, urlparse
 
 from aiogram import Bot, Dispatcher
 from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
 from aiogram.filters import Command, CommandStart
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, MenuButtonWebApp, Message, WebAppInfo
+import aiohttp
 from aiohttp import web
 
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -56,6 +59,12 @@ CREATE TABLE IF NOT EXISTS ratings(
     title TEXT NOT NULL,
     stars INTEGER NOT NULL,
     ts INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS wishes(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+    url TEXT,
+    image TEXT,
+    ts INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS rating_adj(
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     delta INTEGER NOT NULL,
@@ -96,6 +105,7 @@ EMOJI = {
     "warn": ("5350734660391432462", "⚠️"),
     "rate": ("5994378914636500516", "📈"),
     "ask": ("", "💬"),
+    "wish": ("", "🎁"),
 }
 
 MOODS = {
@@ -234,6 +244,97 @@ def suggestions():
     return {"task": top("task", 40), "product": top("product", 100)}
 
 
+def all_wishes():
+    return [
+        {"id": i, "title": t, "url": u or "", "image": im or ""}
+        for i, t, u, im in db.execute("SELECT id, title, url, image FROM wishes ORDER BY id DESC")
+    ]
+
+
+# ---------- данные о товаре по ссылке ----------
+UA = "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36"
+
+
+def clean_url(raw):
+    u = str(raw or "").strip()[:500]
+    if not u:
+        return ""
+    if "://" not in u:
+        u = "https://" + u
+    p = urlparse(u)
+    if p.scheme not in ("http", "https") or not p.hostname:
+        return ""
+    return u
+
+
+async def safe_host(host):
+    """Не даём ходить во внутреннюю сеть сервера."""
+    try:
+        infos = await asyncio.get_running_loop().getaddrinfo(host, None)
+        for info in infos:
+            ip = ipaddress.ip_address(info[4][0])
+            if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast:
+                return False
+        return bool(infos)
+    except Exception:
+        return False
+
+
+def meta_from(text, base):
+    def find(*names):
+        for name in names:
+            for m in re.finditer(r"<meta\b[^>]*>", text, re.I):
+                tag = m.group(0)
+                nm = re.search(r'(?:property|name)\s*=\s*["\']([^"\']+)["\']', tag, re.I)
+                if nm and nm.group(1).lower() == name:
+                    c = re.search(r'content\s*=\s*(?:"([^"]*)"|\'([^\']*)\')', tag, re.I)
+                    if c:
+                        return html.unescape((c.group(1) or c.group(2) or "").strip())
+        return ""
+
+    title = find("og:title", "twitter:title")
+    if not title:
+        m = re.search(r"<title[^>]*>(.*?)</title>", text, re.I | re.S)
+        title = html.unescape(m.group(1)) if m else ""
+    image = find("og:image", "og:image:url", "twitter:image")
+    if image:
+        image = urljoin(base, image)
+    if not image.startswith(("http://", "https://")):
+        image = ""
+    return " ".join(title.split())[:120], image[:500]
+
+
+async def fetch_meta(url):
+    """Возвращает (название, картинка). Если сайт не отдал страницу, пустые строки."""
+    try:
+        timeout = aiohttp.ClientTimeout(total=8)
+        headers = {"User-Agent": UA, "Accept-Language": "ru-RU,ru;q=0.9", "Accept": "text/html,application/xhtml+xml"}
+        async with aiohttp.ClientSession(timeout=timeout, headers=headers) as sess:
+            cur = url
+            for _ in range(4):
+                host = urlparse(cur).hostname
+                if not host or not await safe_host(host):
+                    return "", ""
+                async with sess.get(cur, allow_redirects=False) as r:
+                    loc = r.headers.get("Location")
+                    if r.status in (301, 302, 303, 307, 308) and loc:
+                        cur = urljoin(cur, loc)
+                        if urlparse(cur).scheme not in ("http", "https"):
+                            return "", ""
+                        continue
+                    if r.status >= 400:
+                        return "", ""
+                    buf = b""
+                    async for chunk in r.content.iter_chunked(65536):
+                        buf += chunk
+                        if len(buf) > 600_000 or b"</head>" in buf.lower():
+                            break
+                    return meta_from(buf.decode(r.charset or "utf-8", "ignore"), cur)
+    except Exception as ex:
+        print("meta error:", ex)
+    return "", ""
+
+
 def all_tasks():
     rows = db.execute("SELECT id, title, due, status, kind, rating, edited_at, descr FROM tasks ORDER BY due IS NULL, due").fetchall()
     items = {}
@@ -254,6 +355,7 @@ def state(role, preview=False):
         "rating": rating_info(),
         "history": history(),
         "mood": mood_info(),
+        "wishes": all_wishes(),
     }
     if view == "her":
         st["suggest"] = suggestions()
@@ -417,6 +519,44 @@ async def api(request):
                 return fail("Удаляет только Лера", 403)
             db.execute("DELETE FROM task_items WHERE task_id=?", (tid,))
             db.execute("DELETE FROM tasks WHERE id=?", (tid,))
+            db.commit()
+
+    elif action in ("wish_add", "wish_edit", "wish_remove"):
+        if role != "her":
+            return fail("Хотелки меняет только Лера", 403)
+        title = " ".join(str(body.get("title", "")).split())[:120]
+        url = clean_url(body.get("url"))
+        if action == "wish_remove":
+            db.execute("DELETE FROM wishes WHERE id=?", (body.get("id"),))
+            db.commit()
+        elif action == "wish_add":
+            if not url and not title:
+                return fail("Вставь ссылку или впиши название")
+            image = ""
+            if url:
+                m_title, image = await fetch_meta(url)
+                title = title or m_title
+            if not title:
+                title = (urlparse(url).hostname or "").replace("www.", "") if url else ""
+            db.execute("INSERT INTO wishes(title, url, image, ts) VALUES(?, ?, ?, ?)", (title, url or None, image or None, now))
+            db.commit()
+            await notify("me", f"{e('wish')} Новая хотелка: {q(title)}")
+        else:
+            w = db.execute("SELECT title, url, image FROM wishes WHERE id=?", (body.get("id"),)).fetchone()
+            if not w:
+                return fail("Хотелка не найдена", 404)
+            old_title, old_url, old_image = w[0], w[1] or "", w[2] or ""
+            image = old_image
+            if url != old_url:
+                m_title, image = ("", "")
+                if url:
+                    m_title, image = await fetch_meta(url)
+                if m_title and (not title or title == old_title):
+                    title = m_title
+            title = title or old_title
+            if not url and not title:
+                return fail("Нужна ссылка или название")
+            db.execute("UPDATE wishes SET title=?, url=?, image=? WHERE id=?", (title, url or None, image or None, body.get("id")))
             db.commit()
 
     elif action == "mood":
