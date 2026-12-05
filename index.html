@@ -152,6 +152,10 @@ button.tile:focus-visible{outline:3px solid var(--md-primary);outline-offset:-3p
 .hints::-webkit-scrollbar{display:none}
 .hints:empty{display:none}
 .chip-q{all:unset;box-sizing:border-box;position:relative;overflow:hidden;flex:none;white-space:nowrap;height:36px;padding:0 16px;border-radius:12px;display:inline-flex;align-items:center;cursor:pointer;touch-action:manipulation;font:500 14px/20px var(--font);letter-spacing:.1px;background:var(--md-surface-container-highest);color:var(--md-on-surface)}
+.chip-w{flex:none;display:inline-flex;align-items:center;height:36px;border-radius:12px;background:var(--md-surface-container-highest);overflow:hidden}
+.chip-w .chip-q{background:transparent;border-radius:0;padding:0 6px 0 16px}
+.chip-x{all:unset;box-sizing:border-box;position:relative;overflow:hidden;width:36px;height:36px;display:grid;place-items:center;cursor:pointer;touch-action:manipulation;color:var(--md-on-surface-variant)}
+.chip-x svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
 .items{display:flex;flex-wrap:wrap;gap:8px}
 .items:empty{display:none}
 .it{all:unset;box-sizing:border-box;position:relative;overflow:hidden;height:36px;padding:0 8px 0 14px;border-radius:12px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;touch-action:manipulation;font:500 14px/20px var(--font);letter-spacing:.1px;background:var(--md-secondary-container);color:var(--md-on-secondary-container);max-width:100%}
@@ -188,11 +192,23 @@ button.tile:focus-visible{outline:3px solid var(--md-primary);outline-offset:-3p
 .empty{text-align:center;color:var(--md-on-surface-variant);padding:56px 16px;font-size:15px;line-height:22px}
 .empty.sm{padding:24px 16px}
 
+.cs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.dl{all:unset;box-sizing:border-box;display:inline-block;cursor:pointer;touch-action:manipulation;padding:4px 0;margin:-4px 0;text-decoration:underline dotted;text-underline-offset:4px;-webkit-user-select:none;user-select:none}
+.dl:focus-visible{outline:3px solid var(--md-primary);outline-offset:2px;border-radius:4px}
+.sublabel{margin:16px 12px 8px;font-size:13px;line-height:18px;font-weight:500;letter-spacing:.3px;color:var(--md-on-surface-variant)}
+.pv{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:8px 8px 8px 16px;border-radius:var(--shape-l);background:var(--md-secondary-container);color:var(--md-on-secondary-container);font-size:14px;line-height:20px}
+
 /* список продуктов в карточке */
 .shop{margin-top:12px;display:flex;flex-direction:column;gap:2px}
 .prog{display:flex;align-items:center;gap:10px;margin:0 4px 6px;font-size:13px;line-height:18px;letter-spacing:.2px;color:var(--md-on-surface-variant)}
 .track{flex:1;height:4px;border-radius:2px;background:var(--md-surface-container-highest);overflow:hidden}
 .fill{height:100%;border-radius:2px;background:var(--md-primary);transition:width .3s var(--emphasized)}
+.ptog{all:unset;box-sizing:border-box;position:relative;overflow:hidden;display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:0 6px;margin:0 0 4px;border-radius:12px;cursor:pointer;touch-action:manipulation;font-size:13px;line-height:18px;letter-spacing:.2px;color:var(--md-on-surface-variant);-webkit-user-select:none;user-select:none}
+.ptog:focus-visible{outline:3px solid var(--md-primary);outline-offset:-3px}
+.ptog .chev{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s var(--emphasized)}
+.shop.closed .ptog{margin-bottom:0}
+.shop.closed .ptog .chev{transform:rotate(-90deg)}
+.shop.closed .irow{display:none}
 .irow{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:6px 8px;border-radius:12px;font-size:16px;line-height:22px;letter-spacing:.1px}
 button.irow{cursor:pointer;touch-action:manipulation}
 button.irow:focus-visible{outline:3px solid var(--md-primary);outline-offset:-3px}
@@ -213,6 +229,7 @@ body.sheet-open .scrim{opacity:1;visibility:visible;pointer-events:auto;transiti
 .grab::before{content:"";width:36px;height:4px;border-radius:2px;background:var(--md-on-surface-subtle);opacity:.45}
 .sheet h2{margin:0 8px 12px;font-size:22px;line-height:28px;font-weight:500;letter-spacing:0}
 .shsub{margin:-4px 8px 12px;font-size:15px;line-height:22px;letter-spacing:.1px;color:var(--md-on-surface-variant);text-wrap:balance;word-break:break-word}
+.shsub.c{text-align:center}
 .sh-act{display:flex;flex-direction:column;gap:4px}
 .sh-act .btn.full{height:56px}
 .sh-act .btn.text.full{height:48px;font-size:15px}
@@ -234,6 +251,13 @@ body.sheet-open .scrim{opacity:1;visibility:visible;pointer-events:auto;transiti
 .wi.sel{color:var(--md-on-surface);font-size:28px;font-weight:500}
 .colon{position:relative;z-index:1;font-size:28px;font-weight:500;padding:0 4px;margin-top:-3px}
 .presets{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+
+.manual{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.mi{appearance:none;-webkit-appearance:none;border:0;outline:0;margin:0;height:48px;width:50px;padding:0;border-radius:14px;background:var(--md-surface-container-highest);color:var(--md-on-surface);text-align:center;font:500 17px/24px var(--font);caret-color:var(--md-primary);-webkit-user-select:text;user-select:text}
+.mi.y{width:72px}
+.mi:focus{box-shadow:inset 0 0 0 2px var(--md-primary)}
+.msep{color:var(--md-on-surface-subtle);font-size:17px}
+#shDue{overflow-y:auto;overscroll-behavior:contain}
 
 /* оценка */
 .stars{display:flex;justify-content:center;gap:4px;margin:4px 0 4px}
@@ -276,6 +300,7 @@ body.sheet-open .scrim{opacity:1;visibility:visible;pointer-events:auto;transiti
   </div>
   <p class="sub in" id="sub" style="--i:1">Загрузка…</p>
   <div id="msg" class="err" role="alert"></div>
+  <div class="pv" id="pv" hidden><span>Режим просмотра: так видит Лера. Действия отключены</span><button class="btn text state" id="pvOff" type="button">Выйти</button></div>
 
   <div id="tiles"></div>
 
@@ -294,7 +319,6 @@ body.sheet-open .scrim{opacity:1;visibility:visible;pointer-events:auto;transiti
         <input id="title" placeholder=" " maxlength="120" autocomplete="off" autocapitalize="sentences" enterkeyhint="done">
         <label for="title">Что нужно сделать</label>
       </div>
-      <div class="hints" id="hTask"></div>
     </div>
 
     <div id="pShop" style="display:contents" hidden>
@@ -332,6 +356,17 @@ body.sheet-open .scrim{opacity:1;visibility:visible;pointer-events:auto;transiti
     <div class="wheel" id="wm" aria-label="Минуты"></div>
   </div>
   <div class="presets" id="presets"></div>
+  <div class="manual" id="manual" hidden>
+    <input class="mi" id="mDay" inputmode="numeric" maxlength="2" placeholder="ДД" autocomplete="off" aria-label="День">
+    <span class="msep">.</span>
+    <input class="mi" id="mMon" inputmode="numeric" maxlength="2" placeholder="ММ" autocomplete="off" aria-label="Месяц">
+    <span class="msep">.</span>
+    <input class="mi y" id="mYear" inputmode="numeric" maxlength="4" placeholder="ГГГГ" autocomplete="off" aria-label="Год">
+    <span class="msep" style="width:8px"></span>
+    <input class="mi" id="mH" inputmode="numeric" maxlength="2" placeholder="чч" autocomplete="off" aria-label="Часы">
+    <span class="msep">:</span>
+    <input class="mi" id="mM" inputmode="numeric" maxlength="2" placeholder="мм" autocomplete="off" aria-label="Минуты">
+  </div>
   <div class="warn" id="warn"></div>
   <div class="sh-act">
     <button class="btn filled full state" id="shOk" type="button">Готово</button>
@@ -343,7 +378,7 @@ body.sheet-open .scrim{opacity:1;visibility:visible;pointer-events:auto;transiti
 <div class="sheet" id="shRate" role="dialog" aria-modal="true" aria-labelledby="rateH" aria-hidden="true">
   <div class="grab"></div>
   <h2 id="rateH">Оценка</h2>
-  <p class="shsub" id="rateFor"></p>
+  <p class="shsub c" id="rateFor"></p>
   <div class="stars" id="stars"></div>
   <div class="warn" id="rateHint"></div>
   <div class="sh-act">
@@ -356,7 +391,7 @@ body.sheet-open .scrim{opacity:1;visibility:visible;pointer-events:auto;transiti
 <div class="sheet" id="shAll" role="dialog" aria-modal="true" aria-labelledby="allH" aria-hidden="true">
   <div class="grab"></div>
   <h2 id="allH">Не всё отмечено</h2>
-  <p class="shsub" id="allText"></p>
+  <p class="shsub c" id="allText"></p>
   <div class="sh-act">
     <button class="btn text full state" id="allBack" type="button">Вернуться к списку</button>
     <button class="btn filled full state" id="allGo" type="button">Да, выполнено</button>
@@ -386,12 +421,17 @@ var root=document.documentElement;
 var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 var role=null,tasks=[],rating=null,rhist=[],moodv=null,sug={task:[],product:[]},first=true,lastErr=null;
 var mode="task",items=[],editId=null,dueTs=null;
+var dateShown={},shopClosed={},askSent=0;
 
 function $(i){return document.getElementById(i)}
 function pad(n){return n<10?"0"+n:""+n}
 function mk(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 function showErr(t){var m=$("msg");m.textContent=t||"";m.className="err"+(t?" on":"")}
-function fmt(s){return s?"до "+new Date(s*1000).toLocaleString("ru-RU",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"без срока"}
+function fmt(s){
+  if(!s)return"без срока";
+  var d=new Date(s*1000),o={day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"};
+  if(d.getFullYear()!==new Date().getFullYear())o.year="numeric";
+  return "до "+d.toLocaleString("ru-RU",o)}
 function midnight(d){return new Date(d.getFullYear(),d.getMonth(),d.getDate())}
 function svg(p){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>'}
 function fmtR(v){return v.toFixed(1).replace(".",",")}
@@ -465,16 +505,14 @@ $("theme").addEventListener("click",function(){
 });
 
 /* ---------- ripple и появление ---------- */
-if(!reduce)document.addEventListener("pointerdown",function(ev){
+if(!reduce)document.addEventListener("pointerup",function(ev){
   var el=ev.target.closest&&ev.target.closest(".state");if(!el||el.disabled)return;
   var r=el.getBoundingClientRect(),s=Math.max(r.width,r.height)*2.2,d=mk("span","ripple");
   d.style.cssText="width:"+s+"px;height:"+s+"px;left:"+(ev.clientX-r.left-s/2)+"px;top:"+(ev.clientY-r.top-s/2)+"px";
   el.appendChild(d);setTimeout(function(){d.remove()},800);
 });
-document.querySelectorAll(".in").forEach(function(el){
-  if(reduce){el.classList.add("done");return}
-  el.addEventListener("animationend",function(ev){if(ev.target===el)el.classList.add("done")});
-});
+if(reduce)document.querySelectorAll(".in").forEach(function(el){el.classList.add("done")});
+else document.addEventListener("animationend",function(ev){var el=ev.target;if(el.classList&&el.classList.contains("in"))el.classList.add("done")},true);
 
 /* ---------- шторки ---------- */
 var scrim=$("scrim"),curSheet=null,ready=false,rt=0;
@@ -530,7 +568,9 @@ function dayWord(d){
   var diff=Math.round((midnight(d)-midnight(new Date()))/86400000);
   if(diff===0)return"Сегодня";
   if(diff===1)return"Завтра";
-  return d.toLocaleDateString("ru-RU",{weekday:"short",day:"numeric",month:"short"});
+  var o={weekday:"short",day:"numeric",month:"short"};
+  if(d.getFullYear()!==new Date().getFullYear())o.year="numeric";
+  return d.toLocaleDateString("ru-RU",o);
 }
 function dueLabel(ts){
   if(!ts)return"Без срока";
@@ -561,33 +601,65 @@ function mkWheel(el,vals,onch){
 }
 var HOURS=[],MINS=[],i0;
 for(i0=0;i0<24;i0++)HOURS.push(i0);
-for(i0=0;i0<60;i0+=5)MINS.push(i0);
-var wh=null,wm=null,selDay=0,DAYS=14;
-
+for(i0=0;i0<60;i0++)MINS.push(i0);
+var wh=null,wm=null,selDate=midnight(new Date()),DAYS=14;
+function dayDiff(d){return Math.round((midnight(d)-midnight(new Date()))/86400000)}
 function sheetTs(){
-  var b=midnight(new Date());
-  return Math.floor(new Date(b.getFullYear(),b.getMonth(),b.getDate()+selDay,wh.get(),wm.get()).getTime()/1000);
+  return Math.floor(new Date(selDate.getFullYear(),selDate.getMonth(),selDate.getDate(),wh.get(),wm.get()).getTime()/1000);
+}
+function inManual(){var a=document.activeElement;return !!(a&&a.classList&&a.classList.contains("mi"))}
+function syncManual(){
+  if(!wh||!wm||inManual())return;
+  $("mDay").value=pad(selDate.getDate());$("mMon").value=pad(selDate.getMonth()+1);$("mYear").value=selDate.getFullYear();
+  $("mH").value=pad(wh.get());$("mM").value=pad(wm.get());
+}
+function markDays(){
+  var k=dayDiff(selDate);
+  [].forEach.call($("days").children,function(c,i){c.classList.toggle("sel",i===k)});
 }
 function validate(){
   var past=sheetTs()*1000<=Date.now();
   $("warn").textContent=past?"Это время уже прошло":"";
   $("shOk").disabled=past;
+  syncManual();
+}
+function scrollDay(i){
+  var c=$("days").children[i];
+  if(c)$("days").scrollTo({left:c.offsetLeft-16,behavior:reduce?"auto":"smooth"});
 }
 function pickDay(i,scroll){
-  selDay=i;
-  [].forEach.call($("days").children,function(c,k){c.classList.toggle("sel",k===i)});
-  if(scroll){var c=$("days").children[i];if(c)$("days").scrollTo({left:c.offsetLeft-16,behavior:reduce?"auto":"smooth"})}
+  var b=midnight(new Date());
+  selDate=new Date(b.getFullYear(),b.getMonth(),b.getDate()+i);
+  markDays();
+  if(scroll)scrollDay(i);
   if(wh&&wm)validate();
 }
 function applyDate(d,scroll){
-  var diff=Math.round((midnight(d)-midnight(new Date()))/86400000);
-  pickDay(Math.max(0,Math.min(DAYS-1,diff)),scroll);
-  wh.set(d.getHours());
-  wm.set(Math.round(d.getMinutes()/5)*5%60);
+  var diff=dayDiff(d);
+  selDate=midnight(d);markDays();
+  if(diff>=0&&diff<DAYS){if(scroll)scrollDay(diff)}
+  else $("manual").hidden=false;
+  wh.set(d.getHours());wm.set(d.getMinutes());
   validate();
 }
+function fromManual(){
+  var D=+$("mDay").value,M=+$("mMon").value,Y=+$("mYear").value,H=+$("mH").value,Mi=+$("mM").value;
+  var empty=!$("mDay").value||!$("mMon").value||$("mYear").value.length<4||!$("mH").value||!$("mM").value;
+  var d=new Date(Y,M-1,D);
+  var ok=!empty&&M>=1&&M<=12&&Y>=2000&&Y<=2100&&H<=23&&Mi<=59&&d.getDate()===D&&d.getMonth()===M-1;
+  if(!ok){$("warn").textContent=empty?"":"Проверь дату и время";$("shOk").disabled=true;return}
+  selDate=midnight(d);markDays();wh.set(H);wm.set(Mi);
+  var past=sheetTs()*1000<=Date.now();
+  $("warn").textContent=past?"Это время уже прошло":"";$("shOk").disabled=past;
+}
+["mDay","mMon","mYear","mH","mM"].forEach(function(id){
+  var el=$(id);
+  el.addEventListener("input",function(){el.value=el.value.replace(/\D/g,"");fromManual()});
+  el.addEventListener("focus",function(){try{el.select()}catch(e){}});
+  el.addEventListener("blur",function(){if(wh&&wm)validate()});
+});
 function buildDue(){
-  var days=$("days");days.textContent="";
+  var days=$("days");days.textContent="";$("manual").hidden=true;
   var b=midnight(new Date());
   for(var i=0;i<DAYS;i++){
     var d=new Date(b.getFullYear(),b.getMonth(),b.getDate()+i);
@@ -608,6 +680,9 @@ function buildDue(){
     c.onclick=function(){applyDate(p[1](),true)};
     P.appendChild(c);
   });
+  var cc=mk("button","chip-q state","Своя дата");cc.type="button";
+  cc.onclick=function(){var m=$("manual");m.hidden=!m.hidden;if(!m.hidden){syncManual();$("mDay").focus()}};
+  P.appendChild(cc);
 }
 $("pick").addEventListener("click",function(){
   document.activeElement&&document.activeElement.blur&&document.activeElement.blur();
@@ -618,18 +693,39 @@ $("shOk").addEventListener("click",function(){if(!ready)return;setDue(sheetTs())
 $("shNone").addEventListener("click",function(){if(!ready)return;setDue(null);closeSheet()});
 
 /* ---------- API ---------- */
-function call(input){
+var viewAs=false,busyTouch=false,scrolling=false,sct=0,pend=null,pendRender=false,sig="";
+function busy(){return busyTouch||scrolling}
+function flush(){
+  if(busy())return;
+  if(pend){var d=pend;pend=null;apply(d);pendRender=true}
+  if(pendRender){pendRender=false;render()}
+}
+/* пока идёт прокрутка или палец на экране, фон не перерисовываем */
+addEventListener("scroll",function(){scrolling=true;clearTimeout(sct);sct=setTimeout(function(){scrolling=false;flush()},220)},{passive:true,capture:true});
+addEventListener("touchstart",function(){busyTouch=true},{passive:true});
+function tEnd(){busyTouch=false;setTimeout(flush,250)}
+addEventListener("touchend",tEnd,{passive:true});addEventListener("touchcancel",tEnd,{passive:true});
+
+function call(input,quiet){
   lastErr=null;
+  if(viewAs&&input.action!=="list"&&input.action!=="preview"){showErr("Режим просмотра: действия отключены");return Promise.resolve(null)}
   return fetch("/api",{method:"POST",headers:{"Content-Type":"application/json","X-Init-Data":tg.initData},body:JSON.stringify(input)}).then(function(r){return r.json().then(function(d){return {ok:r.ok,d:d}})}).then(function(x){
     if(!x.ok){
       lastErr=x.d;
       if(x.d.code==="NO_ROLE")$("sub").textContent="Отправь боту /me (Тёма) или /her (Лера)";
       else if(x.d.code!=="NOT_ALL")showErr(x.d.error||"Ошибка");
       return null}
-    showErr("");apply(x.d);render();return x.d
+    showErr("");
+    var sg=JSON.stringify(x.d);
+    if(quiet){
+      if(sg===sig)return x.d;
+      sig=sg;
+      if(busy()){pend=x.d;return x.d}
+    }else sig=sg;
+    pend=null;apply(x.d);render();return x.d
   }).catch(function(){showErr("Нет связи с сервером");return null})}
 function apply(d){
-  role=d.role;tasks=d.tasks;rating=d.rating;rhist=d.history||[];moodv=d.mood;
+  role=d.role;viewAs=!!d.preview;tasks=d.tasks;rating=d.rating;rhist=d.history||[];moodv=d.mood;
   if(d.suggest)sug=d.suggest}
 
 function act(txt,cls,fn){
@@ -672,7 +768,9 @@ function renderTiles(){
     MOODS.forEach(function(x){
       var mb=mk("button","mb state"+(mv===x[0]?" sel":""));mb.type="button";mb.setAttribute("aria-label",x[1]);mb.setAttribute("aria-pressed",mv===x[0]?"true":"false");
       mb.innerHTML=svg(FACE[x[0]]);
-      mb.onclick=function(){moodv={value:x[0],ts:Date.now()/1000};render();call({action:"mood",value:x[0]})};
+      mb.onclick=function(){
+        if(viewAs){showErr("Режим просмотра: действия отключены");return}
+        moodv={value:x[0],ts:Date.now()/1000};render();call({action:"mood",value:x[0]})};
       mw.appendChild(mb);
     });
     m.appendChild(mw);g.appendChild(m);
@@ -681,7 +779,14 @@ function renderTiles(){
     var b3=mk("div","body");b3.appendChild(mk("div","cap","Настроение Леры"));
     b3.appendChild(mk("div","t",mv?moodLabel(mv):"Пока не выбрано"));
     if(mv){var ag=mk("div","d",agoText(moodv.ts));ag.dataset.ago=moodv.ts;b3.appendChild(ag)}
-    r3.appendChild(l3);r3.appendChild(b3);m3.appendChild(r3);g.appendChild(m3);
+    r3.appendChild(l3);r3.appendChild(b3);m3.appendChild(r3);
+    var waitAsk=askSent&&Date.now()-askSent<600000,a3=mk("div","act");
+    var ab=act(waitAsk?"Спросил, ждём ответ":"Узнать, как она","tonal",function(bb){
+      bb.disabled=true;
+      call({action:"askmood"}).then(function(d){if(d){askSent=Date.now();render()}else bb.disabled=false});
+    });
+    if(waitAsk)ab.disabled=true;
+    a3.appendChild(ab);m3.appendChild(a3);g.appendChild(m3);
   }
   T.appendChild(g);
 }
@@ -760,12 +865,21 @@ function lead(key){
   l.innerHTML=svg(ICON[key]);return l}
 
 function shopBlock(t){
-  var box=mk("div","shop"),got=0;
+  var closed=shopClosed[t.id]!==undefined?shopClosed[t.id]:t.status==="confirmed";
+  var box=mk("div","shop"+(closed?" closed":"")),got=0;
   t.items.forEach(function(i){if(i.got)got++});
-  var pr=mk("div","prog");
+  var pr=mk("button","ptog state");pr.type="button";
+  pr.setAttribute("aria-expanded",closed?"false":"true");
   pr.appendChild(mk("span",null,"Взято "+got+" из "+t.items.length));
   var tr=mk("div","track"),fl=mk("div","fill");fl.style.width=(t.items.length?Math.round(got/t.items.length*100):0)+"%";
-  tr.appendChild(fl);pr.appendChild(tr);box.appendChild(pr);
+  tr.appendChild(fl);pr.appendChild(tr);
+  pr.insertAdjacentHTML("beforeend",'<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 9.5 5.5 5.5 5.5-5.5"/></svg>');
+  pr.onclick=function(){
+    var c=!box.classList.contains("closed");
+    box.classList.toggle("closed",c);shopClosed[t.id]=c;
+    pr.setAttribute("aria-expanded",c?"false":"true");
+  };
+  box.appendChild(pr);
   var can=role==="me"&&t.status==="open";
   t.items.forEach(function(it){
     var r=mk(can?"button":"div","irow"+(it.got?" got":"")+(can?" state":""));
@@ -778,23 +892,31 @@ function shopBlock(t){
   });
   return box}
 
+/* срок: по умолчанию «осталось …», точная дата по нажатию */
+function setDl(dl,t){
+  if(dateShown[t.id]){dl.classList.remove("left");dl.textContent=fmt(t.due)}
+  else{dl.classList.add("left");dl.dataset.due=t.due;dl.textContent=leftText(t.due)}
+}
 function card(t){
   var over=t.status==="open"&&t.due&&t.due<Date.now()/1000;
   var kind=t.status==="confirmed"?"ok":t.status==="done"?"wait":over?"over":"open";
   var ic=kind==="open"&&t.kind==="shopping"?"cart":kind;
   var c=mk("div","card"+(t.status==="confirmed"?" dim":"")),r=mk("div","top"),row=mk("div","row"),b=mk("div","body");
   b.appendChild(mk("div","t",t.title));
-  var d=mk("div","d");d.appendChild(document.createTextNode(fmt(t.due)));
+  var d=mk("div","d");
   if(t.status==="open"&&t.due){
-    d.appendChild(document.createTextNode(" · "));
-    var lf=mk("span","left",leftText(t.due));lf.dataset.due=t.due;d.appendChild(lf);
-  }
-  if(t.status==="confirmed"&&t.rating)d.appendChild(document.createTextNode(" · ★\u00a0"+t.rating));
+    var dl=mk("button","dl");dl.type="button";dl.setAttribute("aria-label","Показать или скрыть точный срок");
+    setDl(dl,t);
+    dl.onclick=function(){dateShown[t.id]=!dateShown[t.id];setDl(dl,t)};
+    d.appendChild(dl);
+  }else d.appendChild(document.createTextNode(fmt(t.due)));
   if(t.status==="open"&&t.edited_at)d.appendChild(document.createTextNode(" · изменено"));
   b.appendChild(d);
-  row.appendChild(lead(ic));row.appendChild(b);r.appendChild(row);
   var s={ok:["ok","Подтверждено"],wait:["wait","Ждёт подтверждения"],over:["over","Просрочено"],open:["","В работе"]}[kind];
-  r.appendChild(mk("span","chip "+s[0],s[1]));c.appendChild(r);
+  var cs=mk("div","cs");cs.appendChild(mk("span","chip "+s[0],s[1]));
+  if(t.status==="confirmed"&&t.rating)cs.appendChild(mk("span","chip","★\u00a0"+t.rating));
+  b.appendChild(cs);
+  row.appendChild(lead(ic));row.appendChild(b);r.appendChild(row);c.appendChild(r);
   if(t.kind==="shopping")c.appendChild(shopBlock(t));
   var a=mk("div","act");
   if(role==="her"){
@@ -815,22 +937,50 @@ function card(t){
   if(a.childNodes.length)c.appendChild(a);
   return c}
 
+/* деление «В работе» по дням */
+function dayKey(t){
+  if(!t.due)return "z";
+  if(t.due<Date.now()/1000)return "a";
+  return "d"+midnight(new Date(t.due*1000)).getTime();
+}
+function dayLabel(t,k){
+  if(k==="z")return "Без срока";
+  if(k==="a")return "Просрочено";
+  var w=dayWord(new Date(t.due*1000));return w.charAt(0).toUpperCase()+w.slice(1);
+}
+function splitDays(its){
+  var out=[],k=null;
+  its.forEach(function(t){
+    var key=dayKey(t);
+    if(key!==k){k=key;out.push({label:dayLabel(t,key),its:[]})}
+    out[out.length-1].its.push(t);
+  });
+  return out}
+
 function renderList(){
   var L=$("list");L.textContent="";
   if(!tasks.length){L.appendChild(mk("div","empty",role==="me"?"Пока задач нет":"Добавь первую задачу"));return}
   var n=0;
-  [["Ждут подтверждения",function(t){return t.status==="done"}],["В работе",function(t){return t.status==="open"}],["Выполнено",function(t){return t.status==="confirmed"}]].forEach(function(g){
+  function put(el){
+    if(first){el.classList.add("in");el.style.setProperty("--i",Math.min(4+n,12));n++}
+    L.appendChild(el)}
+  [["Ждут подтверждения",function(t){return t.status==="done"},false],["В работе",function(t){return t.status==="open"},true],["Выполнено",function(t){return t.status==="confirmed"},false]].forEach(function(g){
     var its=tasks.filter(g[1]);if(!its.length)return;
-    var lb=mk("div","label"+(first?" in":""),g[0]),gr=mk("div","group"+(first?" in":""));
-    if(first){lb.style.setProperty("--i",4+n);gr.style.setProperty("--i",4+n);n++}
-    its.forEach(function(t){gr.appendChild(card(t))});
-    L.appendChild(lb);L.appendChild(gr)});
+    put(mk("div","label",g[0]));
+    (g[2]?splitDays(its):[{label:null,its:its}]).forEach(function(bk){
+      if(bk.label)put(mk("div","sublabel",bk.label));
+      var gr=mk("div","group");
+      bk.its.forEach(function(t){gr.appendChild(card(t))});
+      put(gr);
+    });
+  });
 }
 
 function render(){
   if(!role)return;
-  $("who").textContent=role==="me"?"Тёма":"Лера";
-  $("sub").textContent=role==="me"?"Ты исполнитель. Отмечай, когда сделал":"Ты ставишь задачи и подтверждаешь";
+  $("who").textContent=role==="me"?"Тёма":viewAs?"Лера · просмотр":"Лера";
+  $("sub").textContent=role==="me"?"Ты исполнитель. Отмечай, когда сделал":viewAs?"Так приложение выглядит у Леры":"Ты ставишь задачи и подтверждаешь";
+  $("pv").hidden=!viewAs;
   $("form").hidden=role!=="her";
   renderTiles();
   renderList();
@@ -875,23 +1025,22 @@ function addItem(name){
   renderItems();sync();renderHints();
 }
 function renderHints(){
-  var H=$("hTask"),P=$("hProd");H.textContent="";P.textContent="";
-  if(mode==="task"){
-    var v=$("title").value.trim().toLowerCase();
-    (sug.task||[]).filter(function(s){var l=s.toLowerCase();return l!==v&&(!v||l.indexOf(v)!==-1)}).slice(0,8).forEach(function(s){
-      var c=mk("button","chip-q state",s);c.type="button";
-      c.onclick=function(){$("title").value=s;sync();renderHints();$("title").focus()};
-      H.appendChild(c);
-    });
-  }else{
-    var v2=$("prod").value.trim().toLowerCase(),have={};
-    items.forEach(function(n){have[n.toLowerCase()]=1});
-    (sug.product||[]).filter(function(s){var l=s.toLowerCase();return !have[l]&&(!v2||l.indexOf(v2)!==-1)}).slice(0,14).forEach(function(s){
-      var c=mk("button","chip-q state",s);c.type="button";
-      c.onclick=function(){addItem(s)};
-      P.appendChild(c);
-    });
-  }
+  var P=$("hProd");P.textContent="";
+  if(mode!=="shopping")return;
+  var v2=$("prod").value.trim().toLowerCase(),have={};
+  items.forEach(function(n){have[n.toLowerCase()]=1});
+  (sug.product||[]).filter(function(s){var l=s.toLowerCase();return !have[l]&&(!v2||l.indexOf(v2)!==-1)}).slice(0,14).forEach(function(s){
+    var w=mk("span","chip-w");
+    var c=mk("button","chip-q state",s);c.type="button";
+    c.onclick=function(){addItem(s)};
+    var x=mk("button","chip-x state");x.type="button";x.setAttribute("aria-label","Удалить подсказку: "+s);x.innerHTML=svg(ICON.x);
+    x.onclick=function(){
+      sug.product=(sug.product||[]).filter(function(p){return p!==s});
+      renderHints();
+      call({action:"unsuggest",kind:"product",text:s});
+    };
+    w.appendChild(c);w.appendChild(x);P.appendChild(w);
+  });
 }
 $("title").addEventListener("input",function(){sync();renderHints()});
 $("prod").addEventListener("input",function(){sync();renderHints()});
@@ -940,18 +1089,20 @@ $("title").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventD
 var lastTick=Date.now();
 function tick(){
   var n=Date.now(),cross=false;
-  document.querySelectorAll(".left").forEach(function(el){
-    var due=+el.dataset.due;el.textContent=leftText(due);
-    if(due*1000>lastTick&&due*1000<=n)cross=true;
-  });
+  document.querySelectorAll(".left").forEach(function(el){el.textContent=leftText(+el.dataset.due)});
+  tasks.forEach(function(t){if(t.status==="open"&&t.due&&t.due*1000>lastTick&&t.due*1000<=n)cross=true});
   document.querySelectorAll("[data-ago]").forEach(function(el){el.textContent=agoText(+el.dataset.ago)});
-  lastTick=n;if(cross)render();
+  lastTick=n;
+  if(askSent&&n-askSent>=600000){askSent=0;cross=true}
+  if(cross){pendRender=true;flush()}
 }
 setInterval(tick,15000);
 
+$("pvOff").onclick=function(){call({action:"preview",value:false})};
+document.addEventListener("visibilitychange",function(){if(!document.hidden)call({action:"list"},true)});
 setMode("task");
 call({action:"list"});
-setInterval(function(){call({action:"list"})},20000);
+setInterval(function(){if(!document.hidden)call({action:"list"},true)},20000);
 </script>
 </body>
 </html>

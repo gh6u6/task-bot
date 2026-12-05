@@ -13,7 +13,7 @@ from aiogram import Bot, Dispatcher
 from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
 from aiogram.filters import Command, CommandStart
-from aiogram.types import MenuButtonWebApp, Message, WebAppInfo
+from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, MenuButtonWebApp, Message, WebAppInfo
 from aiohttp import web
 
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -72,6 +72,9 @@ for _name, _ddl in (
 ):
     if _name not in _have:
         db.execute(f"ALTER TABLE tasks ADD COLUMN {_name} {_ddl}")
+# режим просмотра за Леру (скрытая команда /herview)
+if "preview" not in {r[1] for r in db.execute("PRAGMA table_info(users)")}:
+    db.execute("ALTER TABLE users ADD COLUMN preview INTEGER NOT NULL DEFAULT 0")
 db.commit()
 
 bot = Bot(TOKEN, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
@@ -91,6 +94,7 @@ EMOJI = {
     "cart": ("5447319442562251569", "🛒"),
     "warn": ("5350734660391432462", "⚠️"),
     "rate": ("5994378914636500516", "📈"),
+    "ask": ("", "💬"),
 }
 
 MOODS = {
@@ -100,6 +104,8 @@ MOODS = {
     "tired": ("😴", "Устала", "5278583401706702664"),
     "sad": ("😔", "Грустно", "5278395282139135897"),
 }
+
+ASK = {"ts": 0}  # когда Тёма в последний раз спрашивал настроение
 
 MONTHS = ["янв", "фев", "мар", "апр", "мая", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"]
 
@@ -150,11 +156,16 @@ def user_of(role):
     return row[0] if row else None
 
 
-async def notify(role, text):
+async def notify(role, text, app=False):
     uid = user_of(role)
     if uid:
         try:
-            await bot.send_message(uid, text)
+            kb = None
+            if app and APP_URL:
+                kb = InlineKeyboardMarkup(
+                    inline_keyboard=[[InlineKeyboardButton(text="Открыть приложение", web_app=WebAppInfo(url=APP_URL))]]
+                )
+            await bot.send_message(uid, text, reply_markup=kb)
         except Exception as ex:
             print("notify error:", ex)
 
@@ -233,9 +244,17 @@ def all_tasks():
     ]
 
 
-def state(role):
-    st = {"role": role, "tasks": all_tasks(), "rating": rating_info(), "history": history(), "mood": mood_info()}
-    if role == "her":
+def state(role, preview=False):
+    view = "her" if (preview and role == "me") else role
+    st = {
+        "role": view,
+        "preview": view != role,
+        "tasks": all_tasks(),
+        "rating": rating_info(),
+        "history": history(),
+        "mood": mood_info(),
+    }
+    if view == "her":
         st["suggest"] = suggestions()
     return st
 
@@ -253,10 +272,10 @@ async def api(request):
     uid = verify(request.headers.get("X-Init-Data", ""))
     if uid is None:
         return fail("Открой приложение из Telegram", 401)
-    row = db.execute("SELECT role FROM users WHERE tg_id=?", (uid,)).fetchone()
+    row = db.execute("SELECT role, preview FROM users WHERE tg_id=?", (uid,)).fetchone()
     if not row:
         return fail("Сначала отправь боту /me или /her", 403, "NO_ROLE")
-    role = row[0]
+    role, preview = row[0], bool(row[1])
     try:
         body = await request.json()
     except Exception:
@@ -329,7 +348,7 @@ async def api(request):
             db.execute("UPDATE tasks SET status='confirmed', rating=? WHERE id=?", (stars, tid))
             db.execute("INSERT INTO ratings(task_id, title, stars, ts) VALUES(?, ?, ?, ?)", (tid, title, stars, now))
             db.commit()
-            await notify("me", f"{e('confirm')} Лера подтвердила: {q(title)} · {e('star')} {stars}")
+            await notify("me", f"{e('confirm')} Лера подтвердила: {q(title)}\n{e('star')} Оценка: {stars} из 5")
 
         elif action == "redo":
             if role != "her" or status != "done":
@@ -431,7 +450,31 @@ async def api(request):
             text += f"\nПричина: {q(note)}"
         await notify("me", text)
 
-    return web.json_response(state(role))
+    elif action == "unsuggest":
+        if role != "her":
+            return fail("Подсказки удаляет только Лера", 403)
+        kind = "product" if body.get("kind") == "product" else "task"
+        text = " ".join(str(body.get("text", "")).split())
+        db.execute("DELETE FROM suggest WHERE kind=? AND key=?", (kind, text.lower()))
+        db.commit()
+
+    elif action == "askmood":
+        if role != "me":
+            return fail("Спрашивает только Тёма", 403)
+        if now - ASK["ts"] < 600:
+            return fail("Ты уже спрашивал недавно, подожди немного", 429)
+        ASK["ts"] = now
+        await notify("her", f"{e('ask')} Тёма спрашивает, как ты. Отметь настроение в приложении", app=True)
+
+    elif action == "preview":
+        if role != "me":
+            return fail("Нет доступа", 403)
+        val = 1 if body.get("value") else 0
+        db.execute("UPDATE users SET preview=? WHERE tg_id=?", (val, uid))
+        db.commit()
+        preview = bool(val)
+
+    return web.json_response(state(role, preview))
 
 
 # ---------- bot ----------
@@ -469,6 +512,20 @@ async def set_role(m: Message):
     db.commit()
     await set_menu(m.chat.id)
     await m.answer("Готово: ты исполнитель" if role == "me" else "Готово: ты ставишь задачи")
+
+
+@dp.message(Command("herview"))
+async def her_view(m: Message):
+    """Скрытая команда (в меню не показывается): Тёма смотрит приложение глазами Леры, только просмотр."""
+    row = db.execute("SELECT role, preview FROM users WHERE tg_id=?", (m.from_user.id,)).fetchone()
+    if not row or row[0] != "me":
+        return
+    new = 0 if row[1] else 1
+    db.execute("UPDATE users SET preview=? WHERE tg_id=?", (new, m.from_user.id))
+    db.commit()
+    await m.answer(
+        "Режим просмотра за Леру включён: открой приложение. Выключить: /herview" if new else "Режим просмотра выключен"
+    )
 
 
 async def reminders():
