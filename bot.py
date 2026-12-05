@@ -69,6 +69,7 @@ for _name, _ddl in (
     ("kind", "TEXT NOT NULL DEFAULT 'task'"),
     ("rating", "INTEGER"),
     ("edited_at", "INTEGER"),
+    ("descr", "TEXT"),
 ):
     if _name not in _have:
         db.execute(f"ALTER TABLE tasks ADD COLUMN {_name} {_ddl}")
@@ -234,13 +235,13 @@ def suggestions():
 
 
 def all_tasks():
-    rows = db.execute("SELECT id, title, due, status, kind, rating, edited_at FROM tasks ORDER BY due IS NULL, due").fetchall()
+    rows = db.execute("SELECT id, title, due, status, kind, rating, edited_at, descr FROM tasks ORDER BY due IS NULL, due").fetchall()
     items = {}
     for i, tid, n, g in db.execute("SELECT id, task_id, name, got FROM task_items ORDER BY id"):
         items.setdefault(tid, []).append({"id": i, "name": n, "got": bool(g)})
     return [
-        {"id": i, "title": t, "due": d, "status": s, "kind": k, "rating": r, "edited_at": ea, "items": items.get(i, [])}
-        for i, t, d, s, k, r, ea in rows
+        {"id": i, "title": t, "due": d, "status": s, "kind": k, "rating": r, "edited_at": ea, "desc": ds or "", "items": items.get(i, [])}
+        for i, t, d, s, k, r, ea, ds in rows
     ]
 
 
@@ -289,6 +290,7 @@ async def api(request):
         kind = "shopping" if body.get("kind") == "shopping" else "task"
         due = body.get("due")
         due = int(due) if isinstance(due, (int, float)) else None
+        desc = str(body.get("desc", "")).strip()[:300] if kind == "task" else ""
         if kind == "shopping":
             items = clean_items(body.get("items"))
             if not items:
@@ -298,7 +300,7 @@ async def api(request):
             title = str(body.get("title", "")).strip()[:120]
             if not title:
                 return fail("Пустая задача")
-        tid = db.execute("INSERT INTO tasks(title, due, kind) VALUES(?, ?, ?)", (title, due, kind)).lastrowid
+        tid = db.execute("INSERT INTO tasks(title, due, kind, descr) VALUES(?, ?, ?, ?)", (title, due, kind, desc)).lastrowid
         if kind == "shopping":
             db.executemany("INSERT INTO task_items(task_id, name) VALUES(?, ?)", [(tid, n) for n in items])
             for n in items:
@@ -309,7 +311,7 @@ async def api(request):
         if kind == "shopping":
             await notify("me", f"{e('cart')} Новый список продуктов ({len(items)}): {q(', '.join(items))}")
         else:
-            await notify("me", f"{e('new')} Новая задача: {q(title)}")
+            await notify("me", f"{e('new')} Новая задача: {q(title)}" + (f"\n{q(desc)}" if desc else ""))
 
     elif action in ("done", "confirm", "redo", "remove", "toggle", "edit"):
         t = db.execute("SELECT id, title, status, kind FROM tasks WHERE id=?", (body.get("id"),)).fetchone()
@@ -373,6 +375,11 @@ async def api(request):
                     db.execute("UPDATE tasks SET title=? WHERE id=?", (new_title, tid))
                     learn("task", new_title)
                     shown = new_title
+                new_desc = str(body.get("desc", "")).strip()[:300]
+                old_desc = db.execute("SELECT descr FROM tasks WHERE id=?", (tid,)).fetchone()[0] or ""
+                if new_desc != old_desc:
+                    changes.append("описание: " + (q(new_desc) if new_desc else "убрано"))
+                    db.execute("UPDATE tasks SET descr=? WHERE id=?", (new_desc, tid))
             else:
                 new_items = clean_items(body.get("items"))
                 if not new_items:
