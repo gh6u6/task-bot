@@ -247,8 +247,15 @@ button.tile:focus-visible{outline:3px solid var(--md-primary);outline-offset:-3p
 .ptog.closed .chev{transform:rotate(-90deg)}
 .shop .track{margin:2px 2px 6px}
 .card .top{align-items:flex-start}
-.card .top>.d{flex:none;max-width:45%;text-align:right;white-space:nowrap}
-.act .ptog{margin-right:auto}
+.tpill,.dl.tpill{flex:none;display:inline-flex;align-items:center;height:24px;margin:4px 0 0;padding:0 10px;border-radius:999px;background:var(--md-surface-container-highest);color:var(--md-on-surface-variant);font:500 12px/16px var(--font);letter-spacing:.2px;white-space:nowrap;position:relative;overflow:hidden}
+button.tpill{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.tpill.over{background:var(--md-accent);color:var(--md-on-accent)}
+.card.dim .tpill{background:var(--md-surface-container-high)}
+.edited{margin-top:1px;font-size:12px;line-height:16px;letter-spacing:.3px;color:var(--md-on-surface-subtle)}
+.act{margin-top:10px;gap:8px}
+.act .ptog{height:32px;margin-right:auto}
+.dbtn{all:unset;box-sizing:border-box;position:relative;overflow:hidden;flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;cursor:pointer;touch-action:manipulation;color:var(--md-on-surface-variant)}
+.dbtn svg{width:var(--ic-m);height:var(--ic-m);fill:none;stroke:currentColor;stroke-width:var(--ic-w);stroke-linecap:round;stroke-linejoin:round}
 .ptog:focus-visible{outline:3px solid var(--md-primary);outline-offset:-3px}
 .shop.closed .ptog{margin-bottom:0}
 .shop.closed .ptog .chev{transform:rotate(-90deg)}
@@ -497,7 +504,7 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
 
 <nav class="nav" id="nav" hidden aria-label="Разделы">
   <button class="navb state on" data-v="tasks" type="button" aria-label="Задачи"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5"/><path d="m8.5 12.3 2.5 2.5 4.5-5"/></svg></button>
-  <button class="navb state" data-v="wish" type="button" aria-label="Виш-лист"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button>
+  <button class="navb state" data-v="wish" type="button" aria-label="Виш-лист"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(12 12.4) scale(.84) translate(-12 -12.4)"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></g></svg></button>
 </nav>
 <button class="fab state" id="fab" type="button" hidden aria-label="Новая хотелка"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 <div class="scrim" id="scrim" aria-hidden="true"></div>
@@ -620,7 +627,7 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
 </div>
 
 <script>
-var APP_VERSION="1.9.1";
+var APP_VERSION="1.9.3";
 var wishes=[],gift=null,giftKey="",wf="all",cropBack=false;
 try{var _wf=localStorage.getItem("wf");if(_wf==="mine"||_wf==="all"||_wf==="other")wf=_wf}catch(e){}
 var tg=Telegram.WebApp;tg.ready();tg.expand();
@@ -653,6 +660,7 @@ var ICON={
   cart:'<path d="M3 4h2l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.2a1.5 1.5 0 0 0 1.5-1.1L20 8H6"/><path d="M9.5 20h.01M17 20h.01"/>',
   star:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
+  trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',
   minus:'<path d="M5 12h14"/>',
   x:'<path d="m7 7 10 10M17 7 7 17"/>',
   gift:'<rect x="3.5" y="8" width="17" height="4" rx="1.5"/><path d="M5 12v6.5A2 2 0 0 0 7 20.5h10a2 2 0 0 0 2-2V12M12 8v12.5"/><path d="M12 8C10.6 4.6 6.9 4.2 6.6 6.2 6.4 7.6 8 8 12 8Zm0 0c1.4-3.4 5.1-3.8 5.4-1.8.2 1.4-1.4 1.8-5.4 1.8Z"/>'
@@ -944,6 +952,9 @@ function apply(d){
 function act(txt,cls,fn){
   var b=mk("button","btn state "+cls,txt);b.type="button";
   b.onclick=function(){fn(b)};return b}
+function iconAct(label,path,fn){
+  var b=mk("button","dbtn state");b.type="button";b.setAttribute("aria-label",label);
+  b.innerHTML=svg(path);b.onclick=function(){fn(b)};return b}
 function btn(txt,cls,input){
   return act(txt,cls,function(b){b.disabled=true;call(input).then(function(){b.disabled=false})})}
 
@@ -1140,21 +1151,20 @@ function card(t){
   var c=mk("div","card"+(t.status==="confirmed"?" dim":"")),r=mk("div","top"),row=mk("div","row"),b=mk("div","body");
   b.appendChild(mk("div","t",t.title));
   if(t.desc)b.appendChild(mk("div","desc",t.desc));
-  var d=mk("div","d");
+  if(t.status==="open"&&t.edited_at)b.appendChild(mk("div","edited","изменено"));
+  var d;
   if(t.status==="open"&&t.due){
-    var dl=mk("button","dl");dl.type="button";dl.setAttribute("aria-label","Показать точный срок");
-    setDl(dl,t);
-    dl.onclick=function(){showTip(dl,fmt(t.due))};
-    d.appendChild(dl);
-  }else d.appendChild(document.createTextNode(fmt(t.due)));
-  if(t.status==="open"&&t.edited_at)d.appendChild(document.createTextNode(" · изменено"));
+    d=mk("button","dl tpill state"+(over?" over":""));d.type="button";d.setAttribute("aria-label","Показать точный срок");
+    setDl(d,t);
+    d.onclick=function(){showTip(d,fmt(t.due))};
+  }else d=mk("div","tpill",fmt(t.due));
   if(t.status==="confirmed"&&t.rating){var cs=mk("div","cs");cs.appendChild(mk("span","chip","★\u00a0"+t.rating));b.appendChild(cs)}
   row.appendChild(lead(ic));row.appendChild(b);r.appendChild(row);r.appendChild(d);c.appendChild(r);
   if(t.kind==="shopping"){sb=shopBlock(t);c.appendChild(sb.box);c.classList.add("tap");c.onclick=function(ev){if(ev.target.closest&&ev.target.closest("button"))return;sb.tog.click()}}
   var a=mk("div","act");
   if(sb)a.appendChild(sb.tog);
   if(role==="her"){
-    a.appendChild(act("Удалить","text",function(){openDel(t)}));
+    a.appendChild(iconAct("Удалить",ICON.trash,function(){openDel(t)}));
     if(t.status==="open")a.appendChild(act("Изменить","tonal",function(){startEdit(t)}));
     if(t.status==="done"){
       a.appendChild(btn("Не сделано","tonal",{action:"redo",id:t.id}));
