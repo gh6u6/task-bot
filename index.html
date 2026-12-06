@@ -281,6 +281,11 @@ button.irow:focus-visible{outline:3px solid var(--md-primary);outline-offset:-3p
 
 /* ===== шторки ===== */
 .scrim{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.5);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s var(--standard),visibility 0s .3s}
+.image-preview{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.88);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .22s var(--standard),visibility 0s .22s}
+.image-preview.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .22s var(--standard),visibility 0s}
+.image-preview img{display:block;max-width:100%;max-height:88dvh;object-fit:contain;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.35);transform:scale(.96);transition:transform .28s var(--emphasized)}
+.image-preview.on img{transform:scale(1)}
+.image-preview-close{all:unset;box-sizing:border-box;position:absolute;top:max(18px,env(safe-area-inset-top));right:18px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(40,40,40,.88);color:#fff;font:300 30px/1 var(--font);cursor:pointer;touch-action:manipulation}
 .sheet{position:fixed;z-index:51;left:50%;bottom:0;width:min(100%,440px);max-height:94vh;overflow:hidden;padding:0 16px max(20px,calc(env(safe-area-inset-bottom) + 12px));background:var(--md-surface-container-high);color:var(--md-on-surface);border-radius:24px 24px 0 0;transform:translate(-50%,100%);visibility:hidden;pointer-events:none;transition:transform .35s var(--emphasized),visibility 0s .35s}
 body.sheet-open .scrim{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .3s var(--standard),visibility 0s}
 .sheet.on{transform:translate(-50%,0);visibility:visible;pointer-events:auto;transition:transform .45s var(--emphasized-decel),visibility 0s}
@@ -552,6 +557,10 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
 </nav>
 <button class="fab state" id="fab" type="button" hidden aria-label="Новая хотелка"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 <div class="scrim" id="scrim" aria-hidden="true"></div>
+<div class="image-preview" id="imagePreview" aria-hidden="true">
+  <button class="image-preview-close" id="imagePreviewClose" type="button" aria-label="Закрыть">×</button>
+  <img id="imagePreviewImg" alt="Предпросмотр изображения">
+</div>
 
 <!-- срок -->
 <div class="sheet" id="shDue" role="dialog" aria-modal="true" aria-labelledby="dueH" aria-hidden="true">
@@ -671,7 +680,7 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
 </div>
 
 <script>
-var APP_VERSION="1.9.14";
+var APP_VERSION="1.9.15";
 var wishes=[],gift=null,giftKey="",wf="all",cropBack=false;
 try{var _wf=localStorage.getItem("wf");if(_wf==="mine"||_wf==="all"||_wf==="other")wf=_wf}catch(e){}
 var tg=Telegram.WebApp;tg.ready();tg.expand();
@@ -767,6 +776,23 @@ if(reduce)document.querySelectorAll(".in").forEach(function(el){el.classList.add
 else document.addEventListener("animationend",function(ev){var el=ev.target;if(el.classList&&el.classList.contains("in"))el.classList.add("done")},true);
 
 /* ---------- шторки ---------- */
+var imagePreview=$("imagePreview"),imagePreviewImg=$("imagePreviewImg");
+function openImagePreview(src){
+  if(!src)return;
+  imagePreviewImg.src=src;
+  imagePreview.classList.add("on");
+  imagePreview.setAttribute("aria-hidden","false");
+  document.body.classList.add("image-preview-open");
+}
+function closeImagePreview(){
+  if(!imagePreview.classList.contains("on"))return;
+  imagePreview.classList.remove("on");
+  imagePreview.setAttribute("aria-hidden","true");
+  document.body.classList.remove("image-preview-open");
+  setTimeout(function(){if(!imagePreview.classList.contains("on"))imagePreviewImg.removeAttribute("src")},240);
+}
+imagePreview.addEventListener("click",function(ev){if(ev.target===imagePreview||ev.target===$("imagePreviewClose"))closeImagePreview()});
+$("imagePreviewClose").addEventListener("click",closeImagePreview);
 var scrim=$("scrim"),curSheet=null,ready=false,rt=0;
 function resetDrag(el){el.style.transform="";el.style.transition="";scrim.style.opacity="";scrim.style.transition=""}
 function openSheet(el){
@@ -787,7 +813,7 @@ function closeSheet(){
   if(el.id==="shCrop"&&cropBack){cropBack=false;openSheet($("shWish"))}
 }
 scrim.addEventListener("click",function(){if(ready)closeSheet()});
-document.addEventListener("keydown",function(e){if(e.key==="Escape")closeSheet()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){if(imagePreview.classList.contains("on"))closeImagePreview();else closeSheet()}});
 document.querySelectorAll("[data-close]").forEach(function(b){b.addEventListener("click",function(){if(ready)closeSheet()})});
 document.querySelectorAll(".sheet").forEach(function(sh){
   var g=sh.querySelector(".grab"),sy=0,st=0,dy=0,pid=null;
@@ -1367,6 +1393,15 @@ function renderWish(){
     var a=mk("div","act");
     if(w.url)a.appendChild(act("Купить","filled",function(){openUrl(w.url)}));
     if(a.childNodes.length)b.appendChild(a);
+    if(w.image){
+      im.classList.add("tap");
+      im.setAttribute("role","button");
+      im.setAttribute("aria-label","Увеличить изображение");
+      im.addEventListener("click",function(ev){
+        ev.stopPropagation();
+        if(!selMode)openImagePreview(w.image);
+      });
+    }
     c.appendChild(im);c.appendChild(b);
     var ck=mk("span","wck");ck.innerHTML=svg(ICON.ok);
     if(mine){
