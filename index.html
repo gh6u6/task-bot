@@ -85,7 +85,7 @@ button{font-family:inherit}
 .state:focus-visible::before{opacity:var(--state-focus)}
 .state:active::before{opacity:var(--state-press);transition-delay:.12s}
 .state:focus-visible{outline:none}
-.ripple{position:absolute;border-radius:50%;background:currentColor;opacity:.10;transform:scale(0);animation:ripple .7s var(--standard) forwards;pointer-events:none}
+.ripple{position:absolute;border-radius:50%;background:currentColor;opacity:.10;transform:scale(0);animation:ripple .45s var(--standard) forwards;pointer-events:none}
 @keyframes ripple{to{transform:scale(1);opacity:0}}
 
 /* ===== шапка ===== */
@@ -379,7 +379,17 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
 .zoom::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-10px;border-radius:50%;border:0;background:var(--md-accent)}
 .zoom::-moz-range-track{height:4px;border-radius:2px;background:var(--md-surface-container-highest)}
 .zoom::-moz-range-thumb{width:24px;height:24px;border-radius:50%;border:0;background:var(--md-accent)}
-.wc{display:flex;gap:12px;align-items:stretch}
+.wc{position:relative;display:flex;gap:12px;align-items:stretch;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.wc.selectable{cursor:pointer}
+.wc.selectable .wbody{padding-right:32px}
+.wc.sel{background:var(--md-surface-container-highest)}
+.wc.off{opacity:.45}
+.wck{position:absolute;right:12px;top:12px;width:24px;height:24px;border-radius:50%;border:2px solid var(--md-on-surface-subtle);display:grid;place-items:center;transition:background .2s var(--standard),border-color .2s var(--standard)}
+.wck svg{width:var(--ic-s);height:var(--ic-s);fill:none;stroke:var(--md-on-accent);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .15s var(--standard)}
+.wck.on{background:var(--md-accent);border-color:var(--md-accent)}
+.wck.on svg{opacity:1}
+.selbar{display:flex;align-items:center;gap:12px;margin:0 0 12px;min-height:40px}
+.selbar .cnt{flex:1;min-width:0;font-size:15px;line-height:20px;font-weight:500;letter-spacing:.1px}
 .wimg{flex:none;width:76px;height:76px;border-radius:14px;background:var(--md-surface-container-highest);display:grid;place-items:center;overflow:hidden}
 .wimg img{width:100%;height:100%;object-fit:cover;display:block}
 .wimg svg{width:28px;height:28px;fill:none;stroke:var(--md-on-surface-subtle);stroke-width:var(--ic-w);stroke-linecap:round;stroke-linejoin:round}
@@ -498,6 +508,11 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
   <div id="list"></div>
   </div>
   <div id="vWish" hidden>
+    <div class="selbar" id="selbar" hidden>
+      <button class="ibtn state" id="selX" type="button" aria-label="Отменить выбор"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
+      <span class="cnt" id="selN">Выбрано: 0</span>
+      <button class="btn filled sm state" id="selDel" type="button" disabled>Удалить</button>
+    </div>
     <div class="fsel" id="fsel">
       <button class="fbtn state" id="fBtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Фильтр хотелок"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg><span id="fLab">Все</span><svg class="fchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 9.5 5.5 5.5 5.5-5.5"/></svg></button>
       <div class="fmenu" id="fMenu" role="listbox" aria-label="Чьи хотелки"></div>
@@ -633,7 +648,7 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
 </div>
 
 <script>
-var APP_VERSION="1.9.8";
+var APP_VERSION="1.9.9";
 var wishes=[],gift=null,giftKey="",wf="all",cropBack=false;
 try{var _wf=localStorage.getItem("wf");if(_wf==="mine"||_wf==="all"||_wf==="other")wf=_wf}catch(e){}
 var tg=Telegram.WebApp;tg.ready();tg.expand();
@@ -720,7 +735,7 @@ $("theme").addEventListener("click",function(){
 /* ---------- ripple и появление ---------- */
 if(!reduce)document.addEventListener("pointerup",function(ev){
   var el=ev.target.closest&&ev.target.closest(".state");if(!el||el.disabled)return;
-  var r=el.getBoundingClientRect(),s=Math.max(r.width,r.height)*2.2,d=mk("span","ripple");
+  var r=el.getBoundingClientRect(),s=Math.min(Math.max(r.width,r.height)*2.2,96),d=mk("span","ripple");
   d.style.cssText="width:"+s+"px;height:"+s+"px;left:"+(ev.clientX-r.left-s/2)+"px;top:"+(ev.clientY-r.top-s/2)+"px";
   el.appendChild(d);setTimeout(function(){d.remove()},800);
 });
@@ -1076,10 +1091,25 @@ $("allGo").onclick=function(){
 
 /* ---------- удаление ---------- */
 var delId=null,delAct="remove";
-function openDel(t,a,h){delId=t.id;delAct=a||"remove";$("delH").textContent=h||"Удалить задачу?";$("delText").textContent=t.title;openSheet($("shDel"))}
+var delMany=null;
+function openDelMany(ids){
+  delMany=ids.slice();delId=null;
+  $("delH").textContent="Удалить хотелки?";
+  $("delText").textContent=ids.length+" "+plWish(ids.length);
+  openSheet($("shDel"));
+}
+function openDel(t,a,h){delMany=null;delId=t.id;delAct=a||"remove";$("delH").textContent=h||"Удалить задачу?";$("delText").textContent=t.title;openSheet($("shDel"))}
 $("delGo").onclick=function(){
-  if(!ready||delId==null)return;
+  if(!ready||(delId==null&&!delMany))return;
   var b=this;b.disabled=true;
+  if(delMany){
+    var ids=delMany.slice();
+    (function next(){
+      if(!ids.length){b.disabled=false;delMany=null;closeSheet();exitSel();return}
+      call({action:"wish_remove",id:ids.shift()}).then(function(d){if(!d){b.disabled=false;return}next()});
+    })();
+    return;
+  }
   call({action:delAct,id:delId}).then(function(d){b.disabled=false;if(d)closeSheet()});
 };
 
@@ -1275,6 +1305,11 @@ function applyGift(){
   giftKey=key;prepGift();
 }
 function renderWish(){
+  if(selMode){
+    var have={};wishes.forEach(function(w){have[w.id]=1});
+    Object.keys(sel).forEach(function(k){if(!have[k])delete sel[k]});
+    if(!selCount()){selMode=false;updateSelUI()}
+  }
   var opts=[["mine","Мои"],["all","Все"],["other",role==="me"?"Лера":"Тёма"]];
   $("fLab").textContent=(opts.filter(function(f){return f[0]===wf})[0]||opts[1])[1];
   var M=$("fMenu");M.textContent="";
@@ -1304,8 +1339,30 @@ function renderWish(){
     var a=mk("div","act");
     if(w.owner===role)a.appendChild(act("Изменить","tonal",function(){openWish(w)}));
     if(w.url)a.appendChild(act("Купить","filled",function(){openUrl(w.url)}));
-    if(a.childNodes.length)b.appendChild(a);
-    c.appendChild(im);c.appendChild(b);g.appendChild(c);
+    if(a.childNodes.length&&!selMode)b.appendChild(a);
+    c.appendChild(im);c.appendChild(b);
+    var mine=w.owner===role;
+    if(selMode){
+      if(mine){
+        c.classList.add("selectable");if(sel[w.id])c.classList.add("sel");
+        var ck=mk("span","wck"+(sel[w.id]?" on":""));ck.innerHTML=svg(ICON.ok);c.appendChild(ck);
+      }else c.classList.add("off");
+    }
+    c.addEventListener("pointerdown",function(ev){
+      wlpFired=false;
+      if(!mine||viewAs||selMode)return;
+      if(ev.target.closest&&ev.target.closest("button"))return;
+      wlpX=ev.clientX;wlpY=ev.clientY;clearTimeout(wlpT);
+      wlpT=setTimeout(function(){wlpFired=true;enterSel(w.id)},450);
+    });
+    ["pointerup","pointercancel","pointerleave"].forEach(function(n){c.addEventListener(n,function(){clearTimeout(wlpT)})});
+    c.addEventListener("pointermove",function(ev){if(Math.abs(ev.clientX-wlpX)>10||Math.abs(ev.clientY-wlpY)>10)clearTimeout(wlpT)});
+    c.addEventListener("contextmenu",function(ev){ev.preventDefault()});
+    c.addEventListener("click",function(){
+      if(wlpFired){wlpFired=false;return}
+      if(selMode&&mine)toggleSel(w.id);
+    });
+    g.appendChild(c);
   });
   L.appendChild(g);
 }
@@ -1313,6 +1370,33 @@ function setFilter(open){$("fsel").classList.toggle("open",open);$("fBtn").setAt
 $("fBtn").onclick=function(){setFilter(!$("fsel").classList.contains("open"))};
 document.addEventListener("pointerdown",function(ev){if($("fsel").classList.contains("open")&&!(ev.target.closest&&ev.target.closest(".fsel")))setFilter(false)},true);
 document.addEventListener("keydown",function(ev){if(ev.key==="Escape")setFilter(false)});
+var selMode=false,sel={},wlpT=0,wlpX=0,wlpY=0,wlpFired=false;
+function selCount(){return Object.keys(sel).length}
+function updateSelUI(){
+  $("selbar").hidden=!selMode;$("fsel").hidden=selMode;
+  $("selN").textContent="Выбрано: "+selCount();$("selDel").disabled=!selCount();
+  applyFab();
+}
+function enterSel(id){
+  if(viewAs||selMode)return;
+  selMode=true;sel={};sel[id]=1;
+  try{tg.HapticFeedback.impactOccurred("medium")}catch(e){}
+  updateSelUI();renderWish();
+}
+function exitSel(){
+  if(!selMode)return;
+  selMode=false;sel={};updateSelUI();renderWish();
+}
+function toggleSel(id){
+  if(sel[id])delete sel[id];else sel[id]=1;
+  try{tg.HapticFeedback.impactOccurred("light")}catch(e){}
+  if(!selCount()){exitSel();return}
+  updateSelUI();renderWish();
+}
+function plWish(n){var a=n%10,b=n%100;return a===1&&b!==11?"хотелку":(a>=2&&a<=4&&(b<12||b>14))?"хотелки":"хотелок"}
+$("selX").onclick=exitSel;
+$("selDel").onclick=function(){if(selCount())openDelMany(Object.keys(sel).map(Number))};
+document.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&selMode&&!curSheet)exitSel()});
 var wishEdit=null,wPhoto={data:null,cur:"",removed:false};
 function syncWish(){$("wOk").disabled=!$("wTitle").value.trim()}
 function wThumbShow(){
@@ -1404,13 +1488,13 @@ $("wOk").onclick=function(){
 };
 $("wDel").onclick=function(){if(ready&&wishEdit)openDel(wishEdit,"wish_remove","Удалить хотелку?")};
 $("fab").onclick=function(){if(viewAs){showErr("Режим просмотра: действия отключены");return}openWish(null)};
-function applyFab(){$("fab").hidden=view!=="wish"}
+function applyFab(){$("fab").hidden=view!=="wish"||selMode}
 
 var view="tasks",swapTm=0;
 function viewEl(v){return $(v==="tasks"?"vTasks":"vWish")}
 function setView(v){
   if(v===view)return;
-  hideTip();setFilter(false);
+  hideTip();setFilter(false);if(selMode)exitSel();
   var old=viewEl(view),nw=viewEl(v),fwd=v==="wish";
   view=v;
   [].forEach.call($("nav").children,function(b){b.classList.toggle("on",b.dataset.v===v)});
@@ -1451,7 +1535,7 @@ function render(){
   if(kt!==keys.t){keys.t=kt;renderTiles()}
   var kl=JSON.stringify([role,tasks]);
   if(kl!==keys.l){keys.l=kl;renderList()}
-  var kw=JSON.stringify([role,wishes,wf,gift&&gift.url]);
+  var kw=JSON.stringify([role,wishes,wf,gift&&gift.url,selMode,Object.keys(sel)]);
   applyGift();
   if(kw!==keys.w){keys.w=kw;renderWish()}
   applyFab();
