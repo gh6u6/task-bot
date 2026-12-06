@@ -64,13 +64,12 @@
 *,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 /* без приближения: ни щипком, ни двойным тапом */
-html{-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased;background:var(--md-surface);overscroll-behavior-y:none;touch-action:pan-x pan-y}
-body{margin:0;background:var(--md-surface);color:var(--md-on-surface);font-family:var(--font);display:flex;justify-content:center;min-height:100vh;-webkit-touch-callout:none}
-main{width:100%;max-width:440px;padding:max(24px,env(safe-area-inset-top)) 16px calc(100px + env(safe-area-inset-bottom))}
+html{-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased;background:var(--md-surface);height:100%;overflow:hidden;overscroll-behavior:none;touch-action:pan-x pan-y}
+body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--md-surface);color:var(--md-on-surface);font-family:var(--font);-webkit-touch-callout:none}
+#scroll{position:fixed;inset:0;display:flex;justify-content:center;align-items:flex-start;overflow-x:hidden;overflow-y:auto;overscroll-behavior:none;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-y}
+#scroll::-webkit-scrollbar{display:none}
+main{width:100%;max-width:440px;min-height:100%;padding:max(24px,env(safe-area-inset-top)) 16px calc(100px + env(safe-area-inset-bottom))}
 .theming,.theming *,.theming *::before,.theming *::after{transition:none!important}
-::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
-::view-transition-old(root){z-index:1}
-::view-transition-new(root){z-index:2}
 button{font-family:inherit}
 .btn,.title,.pick,.day,.chip-q,.wi,.mb,.starb,.irow,.it,.seg button{-webkit-user-select:none;user-select:none}
 
@@ -343,7 +342,7 @@ body.sheet-open .scrim{opacity:1;visibility:visible;pointer-events:auto;transiti
 .card .row{gap:10px;align-items:center}
 .card .btn{height:32px;padding:0 14px;border-radius:999px;font:500 13px/18px var(--font)}
 .desc{margin-top:1px;font-size:13px;line-height:18px;letter-spacing:.1px;color:var(--md-on-surface-variant);word-break:break-word;white-space:pre-line}
-.nav{position:fixed;z-index:40;left:50%;bottom:max(14px,calc(env(safe-area-inset-bottom) + 6px));transform:translateX(-50%);display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--md-surface-container-high);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.nav{will-change:transform;position:fixed;z-index:40;left:50%;bottom:max(14px,calc(env(safe-area-inset-bottom) + 6px));transform:translateX(-50%);display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--md-surface-container-high);box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .navb{all:unset;box-sizing:border-box;position:relative;overflow:hidden;width:64px;height:44px;padding:0;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;font:500 14px/20px var(--font);letter-spacing:.1px;color:var(--md-on-surface-variant);transition:background .25s var(--emphasized),color .25s var(--emphasized);-webkit-user-select:none;user-select:none}
 .navb svg{flex:none;width:var(--ic-l);height:var(--ic-l);fill:none;stroke:currentColor;stroke-width:var(--ic-w);stroke-linecap:round;stroke-linejoin:round}
 .navb.on{background:var(--md-accent);color:var(--md-on-accent)}
@@ -439,6 +438,7 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
 </style>
 </head>
 <body>
+<div id="scroll">
 <main>
   <div class="brand in" style="--i:0">
     <button class="title" id="theme" type="button" aria-label="Задачи: сменить тему">Задачи</button>
@@ -506,6 +506,7 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
   </div>
   <div class="ver" id="ver"></div>
 </main>
+</div>
 
 <nav class="nav" id="nav" hidden aria-label="Разделы">
   <button class="navb state on" data-v="tasks" type="button" aria-label="Задачи"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5"/><path d="m8.5 12.3 2.5 2.5 4.5-5"/></svg></button>
@@ -632,7 +633,7 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
 </div>
 
 <script>
-var APP_VERSION="1.9.6";
+var APP_VERSION="1.9.8";
 var wishes=[],gift=null,giftKey="",wf="all",cropBack=false;
 try{var _wf=localStorage.getItem("wf");if(_wf==="mine"||_wf==="all"||_wf==="other")wf=_wf}catch(e){}
 var tg=Telegram.WebApp;tg.ready();tg.expand();
@@ -706,24 +707,14 @@ function applyTheme(t){
   try{tg.setHeaderColor(c);tg.setBackgroundColor(c)}catch(e){}
 }
 applyTheme(root.getAttribute("data-theme")||"dark");
-var want=root.getAttribute("data-theme"),vtN=0;
+var want=root.getAttribute("data-theme");
 function flip(t){return t==="light"?"dark":"light"}
 $("theme").addEventListener("click",function(){
   want=flip(want);
   try{localStorage.setItem("theme",want)}catch(e){}
-  if(reduce||!document.startViewTransition){applyTheme(want);return}
-  var r=this.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
-  var R=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))*1.05;
-  var n=++vtN;
   root.classList.add("theming");
-  var tr;
-  try{tr=document.startViewTransition(function(){applyTheme(want)})}catch(e){applyTheme(want);root.classList.remove("theming");return}
-  var fin=function(){if(n===vtN)root.classList.remove("theming")};
-  tr.finished.then(fin,fin);
-  tr.ready.then(function(){
-    root.animate({clipPath:["circle(0px at "+x+"px "+y+"px)","circle("+R+"px at "+x+"px "+y+"px)"]},
-      {duration:650,easing:"cubic-bezier(.45,.05,.2,1)",pseudoElement:"::view-transition-new(root)"});
-  },function(){});
+  applyTheme(want);
+  requestAnimationFrame(function(){requestAnimationFrame(function(){root.classList.remove("theming")})});
 });
 
 /* ---------- ripple и появление ---------- */
@@ -1258,18 +1249,30 @@ function renderList(){
 /* ---------- хотелки ---------- */
 function hostOf(u){try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){return ""}}
 function openUrl(u){try{tg.openLink(u)}catch(e){window.open(u,"_blank")}}
-function giftNode(){
-  if(!gift){var d=document.createElement("div");d.innerHTML=svg(ICON.gift);return d.firstChild}
+var giftPng="",giftPngFor="";
+function prepGift(){
+  if(!gift||gift.kind!=="video"||giftPngFor===gift.url)return;
+  giftPngFor=gift.url;giftPng="";
+  var v=document.createElement("video");v.muted=true;v.playsInline=true;v.preload="auto";
+  v.onloadeddata=function(){try{v.currentTime=.01}catch(e){}};
+  v.onseeked=function(){
+    try{var c=document.createElement("canvas");c.width=v.videoWidth||128;c.height=v.videoHeight||128;c.getContext("2d").drawImage(v,0,0);giftPng=c.toDataURL("image/png");keys.w=null;renderWish()}catch(e){}
+    v.onseeked=null;v.removeAttribute("src");try{v.load()}catch(e){}
+  };
+  v.src=gift.url;
+}
+function giftNode(anim){
   var el;
-  if(gift.kind==="video"){
+  if(!gift||(gift.kind==="video"&&!anim&&!giftPng)){var d=document.createElement("div");d.innerHTML=svg(ICON.gift);return d.firstChild}
+  if(gift.kind==="video"&&anim){
     el=document.createElement("video");el.muted=true;el.loop=true;el.autoplay=true;el.playsInline=true;
     el.setAttribute("playsinline","");el.setAttribute("muted","");el.src=gift.url;
-  }else{el=document.createElement("img");el.alt="";el.src=gift.url}
+  }else{el=document.createElement("img");el.alt="";el.decoding="async";el.src=gift.kind==="video"?giftPng:gift.url}
   el.className="gem";return el}
 function applyGift(){
   var key=gift?gift.url:"";
   if(key===giftKey)return;
-  giftKey=key;
+  giftKey=key;prepGift();
 }
 function renderWish(){
   var opts=[["mine","Мои"],["all","Все"],["other",role==="me"?"Лера":"Тёма"]];
@@ -1316,7 +1319,7 @@ function wThumbShow(){
   var src=wPhoto.data||(wPhoto.removed?"":wPhoto.cur),t=$("wThumb");
   t.textContent="";
   if(src){var im=document.createElement("img");im.alt="";im.src=src;t.appendChild(im)}
-  else t.appendChild(giftNode());
+  else t.appendChild(giftNode(true));
   $("wPhotoDel").hidden=!src;
 }
 function openWish(w){
@@ -1415,7 +1418,7 @@ function setView(v){
   ["vTasks","vWish"].forEach(function(id){$(id).classList.remove("v-in-r","v-in-l","v-out-l","v-out-r")});
   function show(){
     old.hidden=true;
-    nw.hidden=false;scrollTo({top:0});
+    nw.hidden=false;$("scroll").scrollTo({top:0});
     var tt=v==="wish"?"Виш-лист":"Задачи";
     $("ver").hidden=v==="wish";
     $("theme").textContent=tt;$("theme").setAttribute("aria-label",tt+": сменить тему");
@@ -1583,7 +1586,7 @@ function startEdit(t){
   $("fTitle").textContent=t.kind==="shopping"?"Изменить список":"Изменить задачу";
   $("fh").hidden=false;$("fCancel").hidden=false;$("seg").hidden=true;
   renderItems();setMode(t.kind==="shopping"?"shopping":"task");
-  scrollTo({top:0,behavior:reduce?"auto":"smooth"});
+  $("scroll").scrollTo({top:0,behavior:reduce?"auto":"smooth"});
 }
 var formOpen=false;
 function applyForm(){
@@ -1601,12 +1604,12 @@ function centerForm(){
   var f=$("form");if(f.hidden)return;
   var r=f.getBoundingClientRect(),vis=navTopY()-12,h=r.height;
   var y=h>vis-24?r.top-12:r.top-(vis-h)/2;
-  if(Math.abs(y)>4)scrollBy({top:y,behavior:reduce?"auto":"smooth"});
+  if(Math.abs(y)>4)$("scroll").scrollBy({top:y,behavior:reduce?"auto":"smooth"});
 }
 function keepFormVisible(){
   var f=$("form");if(f.hidden)return;
   var r=f.getBoundingClientRect(),dy=r.bottom-(navTopY()-12),up=Math.min(dy,r.top-12);
-  if(dy>0&&up>0)scrollBy({top:up,behavior:reduce?"auto":"smooth"});
+  if(dy>0&&up>0)$("scroll").scrollBy({top:up,behavior:reduce?"auto":"smooth"});
 }
 var fcT=0;
 $("form").addEventListener("focusin",function(){
