@@ -98,10 +98,7 @@ button{font-family:inherit}
 .sub{margin:0 12px 20px;font-size:15px;line-height:22px;letter-spacing:.1px;color:var(--md-on-surface-variant);text-wrap:balance}
 .sub:empty{display:none}
 .err{display:none;margin:0 0 12px;padding:var(--pad-y) var(--pad-x);border-radius:var(--shape-xl);background:var(--md-surface-container-highest);color:var(--md-on-surface);font-size:14px;line-height:20px}
- .err.on{display:block}
-#moodToast{position:fixed;z-index:10000;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,12px);opacity:0;pointer-events:none;padding:11px 16px;border-radius:999px;background:var(--md-inverse-surface, #303030);color:var(--md-inverse-on-surface, #fff);font-size:14px;line-height:20px;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.2);transition:opacity .22s ease,transform .22s ease}
-#moodToast.on{opacity:1;transform:translate(-50%,0)}
-@media(prefers-reduced-motion:reduce){#moodToast{transition:none}}
+.err.on{display:block}
 
 /* ===== кнопки ===== */
 .btn{all:unset;box-sizing:border-box;position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 20px;border-radius:999px;cursor:pointer;font:500 15px/20px var(--font);letter-spacing:.1px;touch-action:manipulation;transition:transform .2s var(--emphasized),opacity .2s var(--standard)}
@@ -367,13 +364,12 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
 .sheet .pick{background:var(--md-surface-container-highest)}
 .sheet .pick .ic{background:var(--md-surface-container-high);overflow:hidden}
 .pick .ic img{width:100%;height:100%;object-fit:cover;display:block}
-.fsel{position:relative;z-index:1;display:flex;margin:0 0 12px}
-.fsel.open{z-index:45}
+.fsel{position:relative;z-index:20;display:flex;margin:0 0 12px}
 .fbtn{all:unset;box-sizing:border-box;position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 8px 0 12px;border-radius:999px;background:var(--md-surface-container-high);color:var(--md-on-surface);font:500 13px/18px var(--font);letter-spacing:.1px;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 .fbtn svg{flex:none;width:var(--ic-m);height:var(--ic-m);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .fbtn .fchev{color:var(--md-on-surface-variant);transition:transform .2s var(--emphasized)}
 .fsel.open .fchev{transform:rotate(180deg)}
-.fmenu{position:absolute;top:calc(100% + 6px);left:0;z-index:1;min-width:168px;padding:6px;border-radius:18px;background:var(--md-surface-container-highest);box-shadow:0 0 0 1px var(--line),0 8px 24px rgba(0,0,0,.4);display:flex;flex-direction:column;gap:2px;opacity:0;visibility:hidden;transform:translateY(-4px) scale(.98);transform-origin:top left;pointer-events:none;transition:opacity .15s var(--standard),transform .2s var(--emphasized),visibility 0s .2s}
+.fmenu{position:absolute;top:calc(100% + 6px);left:0;z-index:30;min-width:168px;padding:6px;border-radius:18px;background:var(--md-surface-container-highest);box-shadow:0 0 0 1px var(--line),0 8px 24px rgba(0,0,0,.4);display:flex;flex-direction:column;gap:2px;opacity:0;visibility:hidden;transform:translateY(-4px) scale(.98);transform-origin:top left;pointer-events:none;transition:opacity .15s var(--standard),transform .2s var(--emphasized),visibility 0s .2s}
 .fsel.open .fmenu{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .15s var(--standard),transform .2s var(--emphasized),visibility 0s}
 .fopt{all:unset;box-sizing:border-box;position:relative;overflow:hidden;display:flex;align-items:center;height:40px;padding:0 14px;border-radius:12px;cursor:pointer;touch-action:manipulation;font:500 14px/20px var(--font);letter-spacing:.1px;color:var(--md-on-surface);-webkit-user-select:none;user-select:none}
 .fopt.on{background:var(--md-accent);color:var(--md-on-accent)}
@@ -465,6 +461,24 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
 .wact .btn.filled{flex:1.6}
 .formin{animation:formin .32s var(--emphasized-decel) both}
 @keyframes formin{from{opacity:0;transform:translate3d(0,-8px,0)}to{opacity:1;transform:none}}
+
+/* ===== настроение Леры: плитка + шторка ===== */
+.sheet .mopt{background:var(--md-surface-container-highest);transition:background .25s var(--emphasized),color .25s var(--emphasized),transform .2s var(--emphasized)}
+.mopt .row{align-items:center}
+.mopt .lead{transition:background .25s var(--emphasized)}
+.mopt .t{font-size:17px;line-height:24px}
+.mck{flex:none;width:var(--ic-m);height:var(--ic-m);opacity:0;transform:scale(.5);transition:opacity .2s var(--standard),transform .3s var(--emphasized)}
+.mck svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.sheet .mopt.on{background:var(--md-accent);color:var(--md-on-accent)}
+.mopt.on .lead{background:color-mix(in srgb,var(--md-on-accent) 14%,transparent)}
+.mopt.on .lead svg{stroke:var(--md-on-accent)}
+.mopt.on .mck{opacity:1;transform:none}
+.mopt:active{transform:scale(.98)}
+.mopt.on .lead svg{animation:mpop .4s var(--emphasized) both}
+@keyframes mpop{0%{transform:scale(.8)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+.toast{position:fixed;z-index:70;left:50%;top:max(12px,calc(env(safe-area-inset-top) + 8px));display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:12px;background:var(--md-accent);color:var(--md-on-accent);box-shadow:0 6px 20px rgba(0,0,0,.35);font:500 13px/18px var(--font);letter-spacing:.2px;white-space:nowrap;opacity:0;transform:translate(-50%,-8px);pointer-events:none;transition:opacity .2s var(--standard),transform .28s var(--emphasized)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast svg{flex:none;width:var(--ic-s);height:var(--ic-s);fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .tip{position:fixed;z-index:60;max-width:calc(100vw - 24px);padding:10px 14px;border-radius:12px;background:var(--md-accent);color:var(--md-on-accent);font:500 13px/18px var(--font);letter-spacing:.2px;box-shadow:0 6px 20px rgba(0,0,0,.35);opacity:0;transform:translateY(-4px);pointer-events:none;transition:opacity .2s var(--standard),transform .2s var(--emphasized)}
 .tip.on{opacity:1;transform:none}
 .ver{margin:36px 0 0;text-align:center;font-size:12px;line-height:16px;letter-spacing:.4px;color:var(--md-on-surface-subtle);-webkit-user-select:none;user-select:none}
@@ -474,8 +488,9 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
 @media (prefers-reduced-motion:reduce){
   .sheet.on>*{animation:none!important}
   .in{animation:none;opacity:1;transform:none}
-  .navb,.tip,.fchev,.sw,.fmenu,.btn,.title,.state::before,.field,.field label,.day,.wi,.scrim,.sheet,.mb,.fill,.cb,.cb svg,.seg button,.starb{transition:none!important}
+  .toast,.mopt,.mck,.navb,.tip,.fchev,.sw,.fmenu,.btn,.title,.state::before,.field,.field label,.day,.wi,.scrim,.sheet,.mb,.fill,.cb,.cb svg,.seg button,.starb{transition:none!important}
   .ripple{display:none}
+  .mopt.on .lead svg{animation:none}
 }
 </style>
 </head>
@@ -488,7 +503,6 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
   </div>
   <p class="sub in" id="sub" style="--i:1"></p>
   <div id="msg" class="err" role="alert"></div>
-  <div id="moodToast" role="status" aria-live="polite"></div>
   <div class="pv" id="pv" hidden><span>Вид Леры, только просмотр</span><button class="btn text state" id="pvOff" type="button">Выйти</button></div>
 
   <div id="vTasks">
@@ -684,8 +698,15 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
   <div class="sh-act"><button class="btn text full state" data-close type="button">Закрыть</button></div>
 </div>
 
+<div class="sheet" id="shMood" role="dialog" aria-modal="true" aria-labelledby="moodH" aria-hidden="true">
+  <div class="grab"></div>
+  <h2 id="moodH">Как ты сейчас?</h2>
+  <div class="group" id="moodOpts" role="radiogroup" aria-label="Настроение"></div>
+  <div class="sh-act" style="margin-top:8px"><button class="btn text full state" data-close type="button">Закрыть</button></div>
+</div>
+
 <script>
-var APP_VERSION="1.9.17";
+var APP_VERSION="1.10.0";
 var wishes=[],gift=null,giftKey="",wf="all",cropBack=false;
 try{var _wf=localStorage.getItem("wf");if(_wf==="mine"||_wf==="all"||_wf==="other")wf=_wf}catch(e){}
 var tg=Telegram.WebApp;tg.ready();tg.expand();
@@ -700,13 +721,6 @@ function $(i){return document.getElementById(i)}
 function pad(n){return n<10?"0"+n:""+n}
 function mk(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 function showErr(t){var m=$("msg");m.textContent=t||"";m.className="err"+(t?" on":"")}
-var moodToastTimer=0;
-function showMoodToast(t){
-  var el=$("moodToast");if(!el)return;
-  clearTimeout(moodToastTimer);el.textContent=t;el.classList.remove("on");
-  void el.offsetWidth;el.classList.add("on");
-  moodToastTimer=setTimeout(function(){el.classList.remove("on")},1800)
-}
 function fmt(s){
   if(!s)return"без срока";
   var d=new Date(s*1000),o={day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"};
@@ -1031,6 +1045,40 @@ function iconAct(label,path,fn){
 function btn(txt,cls,input){
   return act(txt,cls,function(b){b.disabled=true;call(input).then(function(){b.disabled=false})})}
 
+var toastEl=null,toastTm=0;
+function toast(text){
+  clearTimeout(toastTm);
+  if(!toastEl){
+    toastEl=mk("div","toast");toastEl.setAttribute("role","status");toastEl.setAttribute("aria-live","polite");
+    document.body.appendChild(toastEl);
+  }
+  toastEl.innerHTML=svg(ICON.ok);toastEl.appendChild(mk("span",null,text));
+  void toastEl.offsetWidth;toastEl.classList.add("on");
+  toastTm=setTimeout(function(){toastEl.classList.remove("on")},2000);
+}
+var mSaving=false,mCloseTm=0;
+function renderMoodSheet(){
+  clearTimeout(mCloseTm);mSaving=false;
+  var G=$("moodOpts");G.textContent="";var cur=moodv&&moodv.value;
+  MOODS.forEach(function(x){
+    var on=cur===x[0];
+    var b=mk("button","tile mopt state"+(on?" on":""));b.type="button";b.setAttribute("role","radio");b.setAttribute("aria-checked",on?"true":"false");
+    var row=mk("div","row"),ld=mk("div","lead"),bd=mk("div","body"),ck=mk("span","mck");
+    ld.innerHTML=svg(FACE[x[0]]);bd.appendChild(mk("div","t",x[1]));ck.innerHTML=svg(ICON.ok);
+    row.appendChild(ld);row.appendChild(bd);row.appendChild(ck);b.appendChild(row);
+    b.onclick=function(){
+      if(mSaving)return;mSaving=true;
+      G.querySelectorAll(".mopt").forEach(function(o){o.classList.remove("on");o.setAttribute("aria-checked","false")});
+      b.classList.add("on");b.setAttribute("aria-checked","true");
+      var ic=b.querySelector(".lead svg");ic.style.animation="none";void ic.getBoundingClientRect();ic.style.animation="";
+      moodv={value:x[0],ts:Date.now()/1000};render();
+      try{tg.HapticFeedback.selectionChanged()}catch(e){}
+      call({action:"mood",value:x[0]}).then(function(d){if(d)toast("Статус обновлён")});
+      mCloseTm=setTimeout(function(){mSaving=false;closeSheet()},260);
+    };
+    G.appendChild(b);
+  });
+}
 /* ---------- плитки ---------- */
 function plural(n){return n%10===1&&n%100!==11?"оценке":"оценкам"}
 function renderTiles(){
@@ -1053,19 +1101,20 @@ function renderTiles(){
   /* настроение */
   var mv=moodv&&moodv.value;
   if(role==="her"){
-    var m=mk("div","tile");
-    m.appendChild(mk("div","cap","Настроение"));
-    var mw=mk("div","moods");
-    MOODS.forEach(function(x){
-      var mb=mk("button","mb state"+(mv===x[0]?" sel":""));mb.type="button";mb.setAttribute("aria-label",x[1]);mb.setAttribute("aria-pressed",mv===x[0]?"true":"false");
-      mb.innerHTML=svg(FACE[x[0]]);
-      mb.onclick=function(){
-        if(viewAs){showErr("Режим просмотра: действия отключены");return}
-        moodv={value:x[0],ts:Date.now()/1000};render();
-        call({action:"mood",value:x[0]}).then(function(d){if(d)showMoodToast("Настроение обновлено")})};
-      mw.appendChild(mb);
-    });
-    m.appendChild(mw);g.appendChild(m);
+    var hm=mk("button","tile state");hm.type="button";
+    var hr=mk("div","row"),hl=mk("div","lead"),hb=mk("div","body");
+    hl.innerHTML=svg(FACE[mv]||FACE.meh);
+    hb.appendChild(mk("div","cap","Настроение"));
+    var hv=mk("div","t sm",mv?moodLabel(mv):"Выбрать");
+    if(mv){var hg=mk("span","ago",agoText(moodv.ts));hg.dataset.ago=moodv.ts;hv.appendChild(hg)}
+    hb.appendChild(hv);
+    var hc=document.createElementNS("http://www.w3.org/2000/svg","svg");hc.setAttribute("class","chev");hc.setAttribute("viewBox","0 0 24 24");hc.innerHTML='<path d="m9.5 6.5 5.5 5.5-5.5 5.5"/>';
+    hr.appendChild(hl);hr.appendChild(hb);hr.appendChild(hc);hm.appendChild(hr);
+    hm.onclick=function(){
+      if(viewAs){showErr("Режим просмотра: действия отключены");return}
+      renderMoodSheet();openSheet($("shMood"));
+    };
+    g.appendChild(hm);
   }else{
     var m3=mk("div","tile"),r3=mk("div","row"),l3=mk("div","lead");l3.innerHTML=svg(FACE[mv]||FACE.meh);
     var b3=mk("div","body");b3.appendChild(mk("div","cap","Настроение Леры"));
