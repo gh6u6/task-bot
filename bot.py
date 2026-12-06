@@ -12,18 +12,19 @@ import uuid
 from datetime import datetime, timedelta, timezone
 from urllib.parse import parse_qsl, urlparse
 
-from aiogram import Bot, Dispatcher
+from aiogram import Bot, Dispatcher, F
 from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
 from aiogram.filters import Command, CommandStart
 from aiogram.types import (
-    BotCommand,
     BotCommandScopeChat,
     BotCommandScopeDefault,
     InlineKeyboardButton,
     InlineKeyboardMarkup,
+    KeyboardButton,
     MenuButtonWebApp,
     Message,
+    ReplyKeyboardMarkup,
     WebAppInfo,
 )
 from aiohttp import web
@@ -300,13 +301,17 @@ def clean_note_items(raw):
     if not isinstance(raw, list):
         return out
     for x in raw:
+        ct = 0
         if isinstance(x, dict):
             t, c = x.get("t", ""), bool(x.get("c"))
+            v = x.get("ct")
+            if c and isinstance(v, int) and not isinstance(v, bool) and v > 0:
+                ct = v
         else:
             t, c = x, False
         t = " ".join(str(t).split())[:200]
         if t:
-            out.append({"t": t, "c": c})
+            out.append({"t": t, "c": c, "ct": ct})
         if len(out) >= 100:
             break
     return out
@@ -709,7 +714,9 @@ async def api(request):
                     return fail("Пункт не найден", 404)
                 if not 0 <= bi < len(cur) or cur[bi]["type"] != "list" or not 0 <= idx < len(cur[bi]["items"]):
                     return fail("Пункт не найден", 404)
-                cur[bi]["items"][idx]["c"] = bool(body.get("checked"))
+                chk = bool(body.get("checked"))
+                cur[bi]["items"][idx]["c"] = chk
+                cur[bi]["items"][idx]["ct"] = int(time.time() * 1000) if chk else 0
                 db.execute("UPDATE notes SET body=?, kind='blocks' WHERE id=?", (json.dumps(cur, ensure_ascii=False), nid))
             else:
                 if not title and not blocks:
@@ -783,10 +790,7 @@ async def api(request):
 
 
 # ---------- bot ----------
-HELP = (
-    "Тёма, отправь /me\nЛера, отправь /her\nПотом открой приложение кнопкой «Задачи» рядом с полем ввода.\n\n"
-    "Быстрые команды Тёмы: /how, /view. Очистить чат: /clear"
-)
+HELP = "Тёма, отправь /me\nЛера, отправь /her\nПотом открой приложение кнопкой «Задачи» рядом с полем ввода."
 
 
 def role_of(uid):
@@ -794,27 +798,28 @@ def role_of(uid):
     return row[0] if row else None
 
 
-async def set_user_commands(uid, role):
-    """Меню команд: у Тёмы быстрые /how и /view, у всех /clear."""
-    cmds = []
+def kb_for(role):
+    """Кнопки под полем ввода: у Тёмы «Как она», «Просмотр», «Очистить», у Леры «Очистить»."""
     if role == "me":
-        cmds += [BotCommand(command="how", description="Как она"), BotCommand(command="view", description="Просмотр")]
-    cmds.append(BotCommand(command="clear", description="Очистить чат"))
-    try:
-        await bot.set_my_commands(cmds, scope=BotCommandScopeChat(chat_id=uid))
-    except Exception as ex:
-        print("commands error:", ex)
+        rows = [[KeyboardButton(text="Как она"), KeyboardButton(text="Просмотр")], [KeyboardButton(text="Очистить")]]
+    elif role == "her":
+        rows = [[KeyboardButton(text="Очистить")]]
+    else:
+        return None
+    return ReplyKeyboardMarkup(keyboard=rows, resize_keyboard=True, is_persistent=True)
 
 
-async def set_all_commands():
+async def clear_old_commands():
+    """Убирает меню команд, добавленное раньше: управление теперь кнопками."""
     try:
-        await bot.set_my_commands(
-            [BotCommand(command="clear", description="Очистить чат")], scope=BotCommandScopeDefault()
-        )
+        await bot.delete_my_commands(scope=BotCommandScopeDefault())
     except Exception as ex:
         print("commands error:", ex)
-    for uid, role in db.execute("SELECT tg_id, role FROM users").fetchall():
-        await set_user_commands(uid, role)
+    for (uid,) in db.execute("SELECT tg_id FROM users").fetchall():
+        try:
+            await bot.delete_my_commands(scope=BotCommandScopeChat(chat_id=uid))
+        except Exception as ex:
+            print("commands error:", ex)
 
 
 async def set_menu(chat_id=None):
@@ -834,7 +839,7 @@ async def set_menu(chat_id=None):
 @dp.message(CommandStart())
 async def start(m: Message):
     await set_menu(m.chat.id)
-    await m.answer(HELP)
+    await m.answer(HELP, reply_markup=kb_for(role_of(m.from_user.id)))
 
 
 @dp.message(Command("me", "her"))
@@ -847,11 +852,11 @@ async def set_role(m: Message):
     db.execute("INSERT INTO users(tg_id, role) VALUES(?, ?)", (m.from_user.id, role))
     db.commit()
     await set_menu(m.chat.id)
-    await set_user_commands(m.from_user.id, role)
-    await m.answer("Готово: ты исполнитель" if role == "me" else "Готово: ты ставишь задачи")
+    await m.answer("Готово: ты исполнитель" if role == "me" else "Готово: ты ставишь задачи", reply_markup=kb_for(role))
 
 
 @dp.message(Command("how"))
+@dp.message(F.text == "Как она")
 async def how_she(m: Message):
     """Быстрая команда Тёмы: спросить у Леры, как она."""
     if role_of(m.from_user.id) != "me":
@@ -861,6 +866,7 @@ async def how_she(m: Message):
 
 
 @dp.message(Command("view", "herview"))
+@dp.message(F.text == "Просмотр")
 async def her_view(m: Message):
     """Быстрая команда Тёмы: посмотреть приложение глазами Леры, только просмотр."""
     row = db.execute("SELECT role, preview FROM users WHERE tg_id=?", (m.from_user.id,)).fetchone()
@@ -870,7 +876,7 @@ async def her_view(m: Message):
     db.execute("UPDATE users SET preview=? WHERE tg_id=?", (new, m.from_user.id))
     db.commit()
     await m.answer(
-        "Режим просмотра включён: открой приложение. Выйти: /view или зажми плашку «Лера · просмотр»"
+        "Режим просмотра включён: открой приложение. Выйти можно кнопкой «Просмотр» или зажав плашку «Лера · просмотр»"
         if new
         else "Режим просмотра выключен"
     )
@@ -889,23 +895,16 @@ async def purge(chat_id, ids):
         print("clear error:", ex)
 
 
-async def _drop_later(msg, delay):
-    await asyncio.sleep(delay)
-    try:
-        await msg.delete()
-    except Exception:
-        pass
-
-
 @dp.message(Command("clear"))
+@dp.message(F.text == "Очистить")
 async def clear_chat(m: Message):
     """Чистит чат (сообщения бота и твои команды), бот продолжает работать."""
     cur = m.message_id
     ids = list(range(max(1, cur - 2000), cur + 1))
     for i in range(0, len(ids), 100):
         await purge(m.chat.id, ids[i : i + 100])
-    note = await bot.send_message(m.chat.id, "Чат очищен")
-    asyncio.create_task(_drop_later(note, 3))
+    # это сообщение остаётся: на нём держатся кнопки под полем ввода
+    await bot.send_message(m.chat.id, "Чат очищен", reply_markup=kb_for(role_of(m.from_user.id)))
 
 
 async def reminders():
@@ -940,7 +939,7 @@ async def main():
 
     await bot.delete_webhook()
     await set_menu()
-    await set_all_commands()
+    await clear_old_commands()
     await load_gift()
     for (uid,) in db.execute("SELECT tg_id FROM users").fetchall():
         await set_menu(uid)
