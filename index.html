@@ -175,16 +175,14 @@ button.tile:focus-visible{outline:3px solid var(--md-primary);outline-offset:-3p
 .hx::before{content:"";position:absolute;inset:-8px}
 .hx svg{width:var(--ic-s);height:var(--ic-s);fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round}
 .sugp.edit .hx{display:grid;animation:hxin .2s var(--emphasized) both}
-.sugp.edit .hw{animation:wig .14s ease-in-out infinite alternate}
-.sugp.edit .hw:nth-child(2n){animation-duration:.17s;animation-direction:alternate-reverse}
-.sugp.edit .hw:nth-child(3n){animation-delay:-.06s}
 .sugp.edit .hint{cursor:default}
+.sugp .hw,.sugp .hint{touch-action:pan-y}
+.sugp{-webkit-overflow-scrolling:touch}
 .hw{min-width:0}
 .hw.gone{overflow:hidden;width:0!important;margin-right:-10px;opacity:0;pointer-events:none;animation-play-state:paused;transition:width .24s var(--emphasized),margin-right .24s var(--emphasized),opacity .16s var(--standard)}
 .hw.gone .hint{transform:scale(.7);transition:transform .2s var(--emphasized)}
-@keyframes wig{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}
 @keyframes hxin{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
-@media (prefers-reduced-motion:reduce){.sugp.edit .hw,.sugp.edit .hx{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.sugp.edit .hx{animation:none!important}}
 
 
 
@@ -248,7 +246,11 @@ button.tile:focus-visible{outline:3px solid var(--md-primary);outline-offset:-3p
 .ptog{all:unset;box-sizing:border-box;position:relative;overflow:hidden;flex:none;display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 14px;border-radius:999px;background:var(--md-surface-container-highest);color:var(--md-on-surface-variant);font:500 13px/18px var(--font);letter-spacing:.1px;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 .ptog .chev{width:var(--ic-m);height:var(--ic-m);fill:none;stroke:currentColor;stroke-width:var(--ic-w);stroke-linecap:round;stroke-linejoin:round;transition:transform .2s var(--emphasized)}
 .ptog.closed .chev{transform:rotate(-90deg)}
-.shop .track{margin:2px 2px 6px}
+.prow{display:flex;align-items:center;gap:6px;margin:2px 0 6px 2px}
+.prow .track{margin:0}
+.pchev{all:unset;box-sizing:border-box;position:relative;overflow:hidden;flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;cursor:pointer;touch-action:manipulation;color:var(--md-on-surface-variant)}
+.pchev svg{width:var(--ic-m);height:var(--ic-m);fill:none;stroke:currentColor;stroke-width:var(--ic-w);stroke-linecap:round;stroke-linejoin:round;transition:transform .3s var(--emphasized)}
+.shop:not(.closed) .pchev svg{transform:rotate(180deg)}
 .card .top{align-items:flex-start}
 .tpill,.dl.tpill{flex:none;display:inline-flex;align-items:center;height:24px;margin:4px 0 0;padding:0 10px;border-radius:999px;background:var(--md-surface-container-highest);color:var(--md-on-surface-variant);font:500 12px/16px var(--font);letter-spacing:.2px;white-space:nowrap;position:relative;overflow:hidden}
 button.tpill{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
@@ -630,7 +632,7 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
 </div>
 
 <script>
-var APP_VERSION="1.9.4";
+var APP_VERSION="1.9.5";
 var wishes=[],gift=null,giftKey="",wf="all",cropBack=false;
 try{var _wf=localStorage.getItem("wf");if(_wf==="mine"||_wf==="all"||_wf==="other")wf=_wf}catch(e){}
 var tg=Telegram.WebApp;tg.ready();tg.expand();
@@ -1103,14 +1105,18 @@ function shopBlock(t){
   var pr=mk("button","ptog state"+(closed?" closed":""));pr.type="button";
   pr.setAttribute("aria-expanded",closed?"false":"true");
   pr.appendChild(mk("span",null,got+" из "+t.items.length));
-  pr.onclick=function(){
+  var chv=mk("button","pchev state");chv.type="button";chv.setAttribute("aria-label","Развернуть список");
+  chv.innerHTML=svg('<path d="m6.5 9.5 5.5 5.5 5.5-5.5"/>');
+  pr.onclick=chv.onclick=function(){
     var c=!box.classList.contains("closed");
     box.classList.toggle("closed",c);pr.classList.toggle("closed",c);shopClosed[t.id]=c;
-    pr.setAttribute("aria-expanded",c?"false":"true");
+    pr.setAttribute("aria-expanded",c?"false":"true");chv.setAttribute("aria-expanded",c?"false":"true");
   };
+  chv.setAttribute("aria-expanded",closed?"false":"true");
   var tr=mk("div","track"),fl=mk("div","fill");
   fl.style.width=(t.items.length?Math.round(got/t.items.length*100):0)+"%";
-  tr.appendChild(fl);box.appendChild(tr);
+  tr.appendChild(fl);
+  var prow=mk("div","prow");prow.appendChild(tr);prow.appendChild(chv);box.appendChild(prow);
   var can=role==="me"&&t.status==="open";
   var sw=mk("div","sw"),sl=mk("div","sl");sw.appendChild(sl);box.appendChild(sw);
   t.items.forEach(function(it){
