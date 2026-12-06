@@ -284,6 +284,9 @@ button.irow:focus-visible{outline:3px solid var(--md-primary);outline-offset:-3p
 .sheet{position:fixed;z-index:51;left:50%;bottom:0;width:min(100%,440px);max-height:94vh;overflow:hidden;padding:0 16px max(20px,calc(env(safe-area-inset-bottom) + 12px));background:var(--md-surface-container-high);color:var(--md-on-surface);border-radius:24px 24px 0 0;transform:translate(-50%,100%);visibility:hidden;pointer-events:none;transition:transform .35s var(--emphasized),visibility 0s .35s}
 body.sheet-open .scrim{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .3s var(--standard),visibility 0s}
 .sheet.on{transform:translate(-50%,0);visibility:visible;pointer-events:auto;transition:transform .45s var(--emphasized-decel),visibility 0s}
+.sheet.on>*:not(.grab){animation:shin .5s var(--emphasized-decel) both}
+.sheet.on>*:nth-child(3){animation-delay:.035s}.sheet.on>*:nth-child(4){animation-delay:.07s}.sheet.on>*:nth-child(5){animation-delay:.105s}.sheet.on>*:nth-child(6){animation-delay:.14s}.sheet.on>*:nth-child(7){animation-delay:.175s}.sheet.on>*:nth-child(n+8){animation-delay:.21s}
+@keyframes shin{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:none}}
 .grab{height:28px;display:grid;place-items:center;touch-action:none;cursor:grab}
 .grab::before{content:"";width:36px;height:4px;border-radius:2px;background:var(--md-on-surface-subtle);opacity:.45}
 .sheet h2{margin:0 8px 12px;font-size:22px;line-height:28px;font-weight:500;letter-spacing:0}
@@ -389,8 +392,10 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
 .wc.sel .wimg{transform:scale(.92)}
 .selmode .wc.mine{cursor:pointer}
 .selmode .wc:not(.mine){opacity:.45}
-.wc .wbody{transition:padding .25s var(--emphasized)}
-.selmode .wc.mine .wbody{padding-right:32px}
+.wc.mine .wbody{padding-right:34px}
+.dbtn.wedit{position:absolute;right:8px;top:8px;background:var(--md-surface-container-highest);transition:opacity .2s var(--standard),scale .25s var(--emphasized),transform .2s var(--emphasized)}
+.wc.sel .dbtn.wedit,.selmode .dbtn.wedit{opacity:0;scale:.6;pointer-events:none}
+.dbtn:active{transform:scale(.88)}
 .wc .act{transition:opacity .2s var(--standard)}
 .selmode .wc .act{opacity:0;pointer-events:none}
 .pop{animation:formin .3s var(--emphasized-decel) both}
@@ -455,6 +460,7 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
 @media (max-width:359px){.row{gap:10px}.title{font-size:30px}}
 @media (max-height:640px){.wheel{height:176px;padding:66px 0}.wheels .band{top:66px}}
 @media (prefers-reduced-motion:reduce){
+  .sheet.on>*{animation:none!important}
   .in{animation:none;opacity:1;transform:none}
   .navb,.tip,.fchev,.sw,.fmenu,.btn,.title,.state::before,.field,.field label,.day,.wi,.scrim,.sheet,.mb,.fill,.cb,.cb svg,.seg button,.starb{transition:none!important}
   .ripple{display:none}
@@ -611,8 +617,8 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
     <button class="wrm state" id="wPhotoDel" type="button" aria-label="Убрать фото" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
   </div>
   <div class="field slim"><input id="wTitle" placeholder=" " maxlength="120" autocomplete="off" autocapitalize="sentences"><label for="wTitle">Название</label></div>
-  <div class="field area"><textarea id="wDesc" placeholder=" " maxlength="300" rows="1" autocapitalize="sentences"></textarea><label for="wDesc">Описание</label></div>
   <div class="field slim icon"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66L11.5 6.84"/><path d="M14 10a4 4 0 0 0-5.66 0L5.51 12.83a4 4 0 0 0 5.66 5.66l1.33-1.33"/></svg><input id="wUrl" placeholder=" " maxlength="500" autocomplete="off" inputmode="url" autocapitalize="off"><label for="wUrl">Ссылка</label></div>
+  <div class="field area"><textarea id="wDesc" placeholder=" " maxlength="300" rows="1" autocapitalize="sentences"></textarea><label for="wDesc">Описание</label></div>
   <input type="file" id="wFile" accept="image/*" hidden>
   <div class="warn" id="wHint"></div>
   <div class="wact">
@@ -662,7 +668,7 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
 </div>
 
 <script>
-var APP_VERSION="1.9.11";
+var APP_VERSION="1.9.12";
 var wishes=[],gift=null,giftKey="",wf="all",cropBack=false;
 try{var _wf=localStorage.getItem("wf");if(_wf==="mine"||_wf==="all"||_wf==="other")wf=_wf}catch(e){}
 var tg=Telegram.WebApp;tg.ready();tg.expand();
@@ -1356,12 +1362,14 @@ function renderWish(){
     var h=hostOf(w.url||"");if(h)meta.push(h);
     if(meta.length)b.appendChild(mk("div","d",meta.join(" · ")));
     var a=mk("div","act");
-    if(w.owner===role)a.appendChild(iconAct("Изменить",ICON.pencil,function(){openWish(w)}));
     if(w.url)a.appendChild(act("Купить","filled",function(){openUrl(w.url)}));
     if(a.childNodes.length)b.appendChild(a);
     c.appendChild(im);c.appendChild(b);
     var ck=mk("span","wck");ck.innerHTML=svg(ICON.ok);
-    if(mine){c.appendChild(ck);if(sel[w.id]){c.classList.add("sel");ck.classList.add("on")}}
+    if(mine){
+      c.appendChild(ck);if(sel[w.id]){c.classList.add("sel");ck.classList.add("on")}
+      var pe=iconAct("Изменить",ICON.pencil,function(){openWish(w)});pe.classList.add("wedit");c.appendChild(pe);
+    }
     c.addEventListener("pointerdown",function(ev){
       wlpFired=false;
       if(!mine||viewAs||selMode)return;
