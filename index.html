@@ -137,6 +137,7 @@ button.tile:focus-visible{outline:3px solid var(--md-primary);outline-offset:-3p
 .mb svg{width:var(--ic-l);height:var(--ic-l);fill:none;stroke:currentColor;stroke-width:var(--ic-w);stroke-linecap:round;stroke-linejoin:round}
 .mb:active{transform:scale(.94)}
 .mb.sel{background:var(--md-accent);color:var(--md-on-accent);border-radius:999px}
+.mood-status{margin-top:8px;font-size:13px;line-height:18px;color:var(--md-on-surface-variant)}
 
 /* ===== форма ===== */
 .form{background:var(--md-surface-container);border-radius:var(--shape-xl);padding:var(--pad-y);margin:8px 0;display:flex;flex-direction:column;gap:8px}
@@ -364,12 +365,13 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
 .sheet .pick{background:var(--md-surface-container-highest)}
 .sheet .pick .ic{background:var(--md-surface-container-high);overflow:hidden}
 .pick .ic img{width:100%;height:100%;object-fit:cover;display:block}
-.fsel{position:relative;display:flex;margin:0 0 12px}
+.fsel{position:relative;z-index:1;display:flex;margin:0 0 12px}
+.fsel.open{z-index:45}
 .fbtn{all:unset;box-sizing:border-box;position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 8px 0 12px;border-radius:999px;background:var(--md-surface-container-high);color:var(--md-on-surface);font:500 13px/18px var(--font);letter-spacing:.1px;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 .fbtn svg{flex:none;width:var(--ic-m);height:var(--ic-m);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .fbtn .fchev{color:var(--md-on-surface-variant);transition:transform .2s var(--emphasized)}
 .fsel.open .fchev{transform:rotate(180deg)}
-.fmenu{position:absolute;top:calc(100% + 6px);left:0;z-index:30;min-width:168px;padding:6px;border-radius:18px;background:var(--md-surface-container-highest);box-shadow:0 0 0 1px var(--line),0 8px 24px rgba(0,0,0,.4);display:flex;flex-direction:column;gap:2px;opacity:0;visibility:hidden;transform:translateY(-4px) scale(.98);transform-origin:top left;pointer-events:none;transition:opacity .15s var(--standard),transform .2s var(--emphasized),visibility 0s .2s}
+.fmenu{position:absolute;top:calc(100% + 6px);left:0;z-index:1;min-width:168px;padding:6px;border-radius:18px;background:var(--md-surface-container-highest);box-shadow:0 0 0 1px var(--line),0 8px 24px rgba(0,0,0,.4);display:flex;flex-direction:column;gap:2px;opacity:0;visibility:hidden;transform:translateY(-4px) scale(.98);transform-origin:top left;pointer-events:none;transition:opacity .15s var(--standard),transform .2s var(--emphasized),visibility 0s .2s}
 .fsel.open .fmenu{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .15s var(--standard),transform .2s var(--emphasized),visibility 0s}
 .fopt{all:unset;box-sizing:border-box;position:relative;overflow:hidden;display:flex;align-items:center;height:40px;padding:0 14px;border-radius:12px;cursor:pointer;touch-action:manipulation;font:500 14px/20px var(--font);letter-spacing:.1px;color:var(--md-on-surface);-webkit-user-select:none;user-select:none}
 .fopt.on{background:var(--md-accent);color:var(--md-on-accent)}
@@ -680,7 +682,7 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
 </div>
 
 <script>
-var APP_VERSION="1.9.15";
+var APP_VERSION="1.9.16";
 var wishes=[],gift=null,giftKey="",wf="all",cropBack=false;
 try{var _wf=localStorage.getItem("wf");if(_wf==="mine"||_wf==="all"||_wf==="other")wf=_wf}catch(e){}
 var tg=Telegram.WebApp;tg.ready();tg.expand();
@@ -1049,10 +1051,15 @@ function renderTiles(){
       mb.innerHTML=svg(FACE[x[0]]);
       mb.onclick=function(){
         if(viewAs){showErr("Режим просмотра: действия отключены");return}
+        if(moodv&&moodv.value===x[0]){showErr("Это настроение уже выбрано: "+x[1]);return}
         moodv={value:x[0],ts:Date.now()/1000};render();call({action:"mood",value:x[0]})};
       mw.appendChild(mb);
     });
-    m.appendChild(mw);g.appendChild(m);
+    m.appendChild(mw);
+    var moodStatus=mv?"Вы выбрали: "+moodLabel(mv):"Вы ещё не выбрали настроение";
+    if(mv&&moodv.ts)moodStatus+=" · "+agoText(moodv.ts);
+    m.appendChild(mk("div","mood-status",moodStatus));
+    g.appendChild(m);
   }else{
     var m3=mk("div","tile"),r3=mk("div","row"),l3=mk("div","lead");l3.innerHTML=svg(FACE[mv]||FACE.meh);
     var b3=mk("div","body");b3.appendChild(mk("div","cap","Настроение Леры"));
