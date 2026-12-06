@@ -98,7 +98,10 @@ button{font-family:inherit}
 .sub{margin:0 12px 20px;font-size:15px;line-height:22px;letter-spacing:.1px;color:var(--md-on-surface-variant);text-wrap:balance}
 .sub:empty{display:none}
 .err{display:none;margin:0 0 12px;padding:var(--pad-y) var(--pad-x);border-radius:var(--shape-xl);background:var(--md-surface-container-highest);color:var(--md-on-surface);font-size:14px;line-height:20px}
-.err.on{display:block}
+ .err.on{display:block}
+#moodToast{position:fixed;z-index:10000;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,12px);opacity:0;pointer-events:none;padding:11px 16px;border-radius:999px;background:var(--md-inverse-surface, #303030);color:var(--md-inverse-on-surface, #fff);font-size:14px;line-height:20px;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.2);transition:opacity .22s ease,transform .22s ease}
+#moodToast.on{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){#moodToast{transition:none}}
 
 /* ===== кнопки ===== */
 .btn{all:unset;box-sizing:border-box;position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 20px;border-radius:999px;cursor:pointer;font:500 15px/20px var(--font);letter-spacing:.1px;touch-action:manipulation;transition:transform .2s var(--emphasized),opacity .2s var(--standard)}
@@ -137,7 +140,6 @@ button.tile:focus-visible{outline:3px solid var(--md-primary);outline-offset:-3p
 .mb svg{width:var(--ic-l);height:var(--ic-l);fill:none;stroke:currentColor;stroke-width:var(--ic-w);stroke-linecap:round;stroke-linejoin:round}
 .mb:active{transform:scale(.94)}
 .mb.sel{background:var(--md-accent);color:var(--md-on-accent);border-radius:999px}
-.mood-status{margin-top:8px;font-size:13px;line-height:18px;color:var(--md-on-surface-variant)}
 
 /* ===== форма ===== */
 .form{background:var(--md-surface-container);border-radius:var(--shape-xl);padding:var(--pad-y);margin:8px 0;display:flex;flex-direction:column;gap:8px}
@@ -486,6 +488,7 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
   </div>
   <p class="sub in" id="sub" style="--i:1"></p>
   <div id="msg" class="err" role="alert"></div>
+  <div id="moodToast" role="status" aria-live="polite"></div>
   <div class="pv" id="pv" hidden><span>Вид Леры, только просмотр</span><button class="btn text state" id="pvOff" type="button">Выйти</button></div>
 
   <div id="vTasks">
@@ -682,7 +685,7 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
 </div>
 
 <script>
-var APP_VERSION="1.9.16";
+var APP_VERSION="1.9.17";
 var wishes=[],gift=null,giftKey="",wf="all",cropBack=false;
 try{var _wf=localStorage.getItem("wf");if(_wf==="mine"||_wf==="all"||_wf==="other")wf=_wf}catch(e){}
 var tg=Telegram.WebApp;tg.ready();tg.expand();
@@ -697,6 +700,13 @@ function $(i){return document.getElementById(i)}
 function pad(n){return n<10?"0"+n:""+n}
 function mk(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 function showErr(t){var m=$("msg");m.textContent=t||"";m.className="err"+(t?" on":"")}
+var moodToastTimer=0;
+function showMoodToast(t){
+  var el=$("moodToast");if(!el)return;
+  clearTimeout(moodToastTimer);el.textContent=t;el.classList.remove("on");
+  void el.offsetWidth;el.classList.add("on");
+  moodToastTimer=setTimeout(function(){el.classList.remove("on")},1800)
+}
 function fmt(s){
   if(!s)return"без срока";
   var d=new Date(s*1000),o={day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"};
@@ -1051,15 +1061,11 @@ function renderTiles(){
       mb.innerHTML=svg(FACE[x[0]]);
       mb.onclick=function(){
         if(viewAs){showErr("Режим просмотра: действия отключены");return}
-        if(moodv&&moodv.value===x[0]){showErr("Это настроение уже выбрано: "+x[1]);return}
-        moodv={value:x[0],ts:Date.now()/1000};render();call({action:"mood",value:x[0]})};
+        moodv={value:x[0],ts:Date.now()/1000};render();
+        call({action:"mood",value:x[0]}).then(function(d){if(d)showMoodToast("Настроение обновлено")})};
       mw.appendChild(mb);
     });
-    m.appendChild(mw);
-    var moodStatus=mv?"Вы выбрали: "+moodLabel(mv):"Вы ещё не выбрали настроение";
-    if(mv&&moodv.ts)moodStatus+=" · "+agoText(moodv.ts);
-    m.appendChild(mk("div","mood-status",moodStatus));
-    g.appendChild(m);
+    m.appendChild(mw);g.appendChild(m);
   }else{
     var m3=mk("div","tile"),r3=mk("div","row"),l3=mk("div","lead");l3.innerHTML=svg(FACE[mv]||FACE.meh);
     var b3=mk("div","body");b3.appendChild(mk("div","cap","Настроение Леры"));
