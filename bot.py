@@ -16,7 +16,16 @@ from aiogram import Bot, Dispatcher
 from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
 from aiogram.filters import Command, CommandStart
-from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, MenuButtonWebApp, Message, WebAppInfo
+from aiogram.types import (
+    BotCommand,
+    BotCommandScopeChat,
+    BotCommandScopeDefault,
+    InlineKeyboardButton,
+    InlineKeyboardMarkup,
+    MenuButtonWebApp,
+    Message,
+    WebAppInfo,
+)
 from aiohttp import web
 
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -101,6 +110,10 @@ _wh = {r[1] for r in db.execute("PRAGMA table_info(wishes)")}
 for _name, _ddl in (("descr", "TEXT"), ("owner", "TEXT NOT NULL DEFAULT 'her'")):
     if _name not in _wh:
         db.execute(f"ALTER TABLE wishes ADD COLUMN {_name} {_ddl}")
+_nt = {r[1] for r in db.execute("PRAGMA table_info(notes)")}
+for _name, _ddl in (("kind", "TEXT NOT NULL DEFAULT 'text'"), ("done", "INTEGER NOT NULL DEFAULT 0"), ("done_ts", "INTEGER")):
+    if _name not in _nt:
+        db.execute(f"ALTER TABLE notes ADD COLUMN {_name} {_ddl}")
 db.commit()
 
 bot = Bot(TOKEN, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
@@ -274,13 +287,76 @@ def all_wishes():
     ]
 
 
+def parse_items(raw):
+    try:
+        data = json.loads(raw or "[]")
+    except Exception:
+        return []
+    return clean_note_items(data)
+
+
+def clean_note_items(raw):
+    out = []
+    if not isinstance(raw, list):
+        return out
+    for x in raw:
+        if isinstance(x, dict):
+            t, c = x.get("t", ""), bool(x.get("c"))
+        else:
+            t, c = x, False
+        t = " ".join(str(t).split())[:200]
+        if t:
+            out.append({"t": t, "c": c})
+        if len(out) >= 100:
+            break
+    return out
+
+
+def clean_blocks(raw):
+    """Заметка = последовательность блоков: текст и списки в любом порядке."""
+    out = []
+    if not isinstance(raw, list):
+        return out
+    for x in raw:
+        if not isinstance(x, dict):
+            continue
+        if x.get("type") == "list":
+            its = clean_note_items(x.get("items"))
+            if its:
+                out.append({"type": "list", "items": its})
+        else:
+            t = str(x.get("t", "")).strip()[:5000]
+            if t:
+                out.append({"type": "text", "t": t})
+        if len(out) >= 30:
+            break
+    return out
+
+
+def load_blocks(kind, bd):
+    """Читает заметку любой версии (text, list, blocks) как список блоков."""
+    if kind == "blocks":
+        try:
+            data = json.loads(bd or "[]")
+        except Exception:
+            data = []
+        return clean_blocks(data)
+    if kind == "list":
+        its = parse_items(bd)
+        return [{"type": "list", "items": its}] if its else []
+    return [{"type": "text", "t": bd}] if (bd or "").strip() else []
+
+
 def own_notes(role):
-    """Заметки личные: каждый видит только свои."""
+    """Заметки личные: каждый видит только свои. Сделанные уходят вниз."""
+    rows = db.execute(
+        "SELECT id, title, body, ts, upd, kind, done FROM notes WHERE owner=? "
+        "ORDER BY done, CASE WHEN done=1 THEN COALESCE(done_ts, upd) ELSE upd END DESC, id DESC",
+        (role,),
+    )
     return [
-        {"id": i, "title": t, "body": bd, "ts": ts, "upd": up}
-        for i, t, bd, ts, up in db.execute(
-            "SELECT id, title, body, ts, upd FROM notes WHERE owner=? ORDER BY upd DESC, id DESC", (role,)
-        )
+        {"id": i, "title": t, "blocks": load_blocks(k, bd), "done": bool(dn), "ts": ts, "upd": up}
+        for i, t, bd, ts, up, k, dn in rows
     ]
 
 
@@ -352,6 +428,16 @@ def state(role, preview=False):
 
 def fail(text, status=400, code=None, **extra):
     return web.json_response({"error": text, "code": code, **extra}, status=status)
+
+
+async def ask_mood():
+    """Тёма спрашивает у Леры, как она. False, если спрашивал совсем недавно."""
+    now = int(time.time())
+    if now - ASK["ts"] < 600:
+        return False
+    ASK["ts"] = now
+    await notify("her", f"{e('ask')} Тёма спрашивает, как ты. Отметь настроение в приложении", app=True)
+    return True
 
 
 # ---------- web ----------
@@ -592,26 +678,43 @@ async def api(request):
                 )
                 db.commit()
 
-    elif action in ("note_add", "note_edit", "note_remove"):
+    elif action in ("note_add", "note_edit", "note_remove", "note_done", "note_toggle"):
         if preview:
             return fail("Режим просмотра: действия отключены", 403)
         title = " ".join(str(body.get("title", "")).split())[:120]
-        text = str(body.get("body", "")).strip()[:5000]
+        blocks = clean_blocks(body.get("blocks"))
+        text = json.dumps(blocks, ensure_ascii=False)
         if action == "note_add":
-            if not title and not text:
+            if not title and not blocks:
                 return fail("Пустая заметка")
-            db.execute("INSERT INTO notes(owner, title, body, ts, upd) VALUES(?, ?, ?, ?, ?)", (role, title, text, now, now))
+            db.execute(
+                "INSERT INTO notes(owner, title, body, ts, upd, kind) VALUES(?, ?, ?, ?, ?, 'blocks')",
+                (role, title, text, now, now),
+            )
             db.commit()
         else:
-            n = db.execute("SELECT owner FROM notes WHERE id=?", (body.get("id"),)).fetchone()
+            n = db.execute("SELECT owner, kind, body FROM notes WHERE id=?", (body.get("id"),)).fetchone()
             if not n or n[0] != role:
                 return fail("Заметка не найдена", 404)
+            nid = body.get("id")
             if action == "note_remove":
-                db.execute("DELETE FROM notes WHERE id=?", (body.get("id"),))
+                db.execute("DELETE FROM notes WHERE id=?", (nid,))
+            elif action == "note_done":
+                val = 1 if body.get("value") else 0
+                db.execute("UPDATE notes SET done=?, done_ts=? WHERE id=?", (val, now if val else None, nid))
+            elif action == "note_toggle":
+                cur = load_blocks(n[1], n[2])
+                bi, idx = body.get("block"), body.get("idx")
+                if any(isinstance(v, bool) or not isinstance(v, int) for v in (bi, idx)):
+                    return fail("Пункт не найден", 404)
+                if not 0 <= bi < len(cur) or cur[bi]["type"] != "list" or not 0 <= idx < len(cur[bi]["items"]):
+                    return fail("Пункт не найден", 404)
+                cur[bi]["items"][idx]["c"] = bool(body.get("checked"))
+                db.execute("UPDATE notes SET body=?, kind='blocks' WHERE id=?", (json.dumps(cur, ensure_ascii=False), nid))
             else:
-                if not title and not text:
+                if not title and not blocks:
                     return fail("Пустая заметка")
-                db.execute("UPDATE notes SET title=?, body=?, upd=? WHERE id=?", (title, text, now, body.get("id")))
+                db.execute("UPDATE notes SET title=?, body=?, kind='blocks', upd=? WHERE id=?", (title, text, now, nid))
             db.commit()
 
     elif action == "mood":
@@ -663,10 +766,8 @@ async def api(request):
     elif action == "askmood":
         if role != "me":
             return fail("Спрашивает только Тёма", 403)
-        if now - ASK["ts"] < 600:
+        if not await ask_mood():
             return fail("Ты уже спрашивал недавно, подожди немного", 429)
-        ASK["ts"] = now
-        await notify("her", f"{e('ask')} Тёма спрашивает, как ты. Отметь настроение в приложении", app=True)
 
     elif action == "preview":
         if role != "me":
@@ -674,13 +775,46 @@ async def api(request):
         val = 1 if body.get("value") else 0
         db.execute("UPDATE users SET preview=? WHERE tg_id=?", (val, uid))
         db.commit()
-        preview = bool(val)
+        was, preview = preview, bool(val)
+        if was and not preview:
+            await notify("me", "Режим просмотра выключен")
 
     return web.json_response(state(role, preview))
 
 
 # ---------- bot ----------
-HELP = "Тёма, отправь /me\nЛера, отправь /her\nПотом открой приложение кнопкой «Задачи» рядом с полем ввода."
+HELP = (
+    "Тёма, отправь /me\nЛера, отправь /her\nПотом открой приложение кнопкой «Задачи» рядом с полем ввода.\n\n"
+    "Быстрые команды Тёмы: /how, /view. Очистить чат: /clear"
+)
+
+
+def role_of(uid):
+    row = db.execute("SELECT role FROM users WHERE tg_id=?", (uid,)).fetchone()
+    return row[0] if row else None
+
+
+async def set_user_commands(uid, role):
+    """Меню команд: у Тёмы быстрые /how и /view, у всех /clear."""
+    cmds = []
+    if role == "me":
+        cmds += [BotCommand(command="how", description="Как она"), BotCommand(command="view", description="Просмотр")]
+    cmds.append(BotCommand(command="clear", description="Очистить чат"))
+    try:
+        await bot.set_my_commands(cmds, scope=BotCommandScopeChat(chat_id=uid))
+    except Exception as ex:
+        print("commands error:", ex)
+
+
+async def set_all_commands():
+    try:
+        await bot.set_my_commands(
+            [BotCommand(command="clear", description="Очистить чат")], scope=BotCommandScopeDefault()
+        )
+    except Exception as ex:
+        print("commands error:", ex)
+    for uid, role in db.execute("SELECT tg_id, role FROM users").fetchall():
+        await set_user_commands(uid, role)
 
 
 async def set_menu(chat_id=None):
@@ -713,12 +847,22 @@ async def set_role(m: Message):
     db.execute("INSERT INTO users(tg_id, role) VALUES(?, ?)", (m.from_user.id, role))
     db.commit()
     await set_menu(m.chat.id)
+    await set_user_commands(m.from_user.id, role)
     await m.answer("Готово: ты исполнитель" if role == "me" else "Готово: ты ставишь задачи")
 
 
-@dp.message(Command("herview"))
+@dp.message(Command("how"))
+async def how_she(m: Message):
+    """Быстрая команда Тёмы: спросить у Леры, как она."""
+    if role_of(m.from_user.id) != "me":
+        return
+    ok = await ask_mood()
+    await m.answer("Спросил, Лера увидит сообщение" if ok else "Ты уже спрашивал недавно, подожди немного")
+
+
+@dp.message(Command("view", "herview"))
 async def her_view(m: Message):
-    """Скрытая команда (в меню не показывается): Тёма смотрит приложение глазами Леры, только просмотр."""
+    """Быстрая команда Тёмы: посмотреть приложение глазами Леры, только просмотр."""
     row = db.execute("SELECT role, preview FROM users WHERE tg_id=?", (m.from_user.id,)).fetchone()
     if not row or row[0] != "me":
         return
@@ -726,8 +870,42 @@ async def her_view(m: Message):
     db.execute("UPDATE users SET preview=? WHERE tg_id=?", (new, m.from_user.id))
     db.commit()
     await m.answer(
-        "Режим просмотра за Леру включён: открой приложение. Выключить: /herview" if new else "Режим просмотра выключен"
+        "Режим просмотра включён: открой приложение. Выйти: /view или зажми плашку «Лера · просмотр»"
+        if new
+        else "Режим просмотра выключен"
     )
+
+
+async def purge(chat_id, ids):
+    try:
+        await bot.delete_messages(chat_id, ids)
+    except AttributeError:  # старый aiogram без deleteMessages
+        for i in ids[-100:]:
+            try:
+                await bot.delete_message(chat_id, i)
+            except Exception:
+                pass
+    except Exception as ex:
+        print("clear error:", ex)
+
+
+async def _drop_later(msg, delay):
+    await asyncio.sleep(delay)
+    try:
+        await msg.delete()
+    except Exception:
+        pass
+
+
+@dp.message(Command("clear"))
+async def clear_chat(m: Message):
+    """Чистит чат (сообщения бота и твои команды), бот продолжает работать."""
+    cur = m.message_id
+    ids = list(range(max(1, cur - 2000), cur + 1))
+    for i in range(0, len(ids), 100):
+        await purge(m.chat.id, ids[i : i + 100])
+    note = await bot.send_message(m.chat.id, "Чат очищен")
+    asyncio.create_task(_drop_later(note, 3))
 
 
 async def reminders():
@@ -762,6 +940,7 @@ async def main():
 
     await bot.delete_webhook()
     await set_menu()
+    await set_all_commands()
     await load_gift()
     for (uid,) in db.execute("SELECT tg_id FROM users").fetchall():
         await set_menu(uid)

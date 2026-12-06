@@ -379,6 +379,49 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
 .nc .ntx{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:20px;letter-spacing:.1px;color:var(--md-on-surface-variant);word-break:break-word;white-space:pre-line}
 .nc .d{margin-top:4px;font-size:12px;line-height:16px;color:var(--md-on-surface-subtle)}
 #nText{min-height:140px}
+.nc{position:relative}
+.nc .nli{display:flex;flex-direction:column;gap:2px;margin:2px -8px 0}
+.nc .ntx+.nli,.nc .nli+.ntx{margin-top:6px}
+.nc .act .d{margin:0 auto 0 0}
+.nc .act{margin-top:10px}
+.nc.sel{background:var(--md-surface-container-highest)}
+.nc .wck{right:12px;top:12px}
+.nc .act .btn{transition:opacity .2s var(--standard)}
+.nsel .nc .wck{opacity:1;transform:none}
+.nsel .nc .act .btn{opacity:0;pointer-events:none}
+.nsel .nc .t,.nsel .nc .ntx{margin-right:32px}
+.nc{transition:background .25s var(--emphasized)}
+.nc.fin .t,.nc.fin .ntx{opacity:.85}
+.sheet .seg{background:var(--md-surface-container-highest);margin-bottom:12px}
+.litems{display:flex;flex-direction:column;gap:6px;margin:0 0 12px;max-height:30vh;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.litems::-webkit-scrollbar{display:none}
+.litems:empty{display:none}
+.lrow{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 6px 4px 16px;border-radius:14px;background:var(--md-surface-container-highest);font-size:15px;line-height:20px;letter-spacing:.1px}
+.lrow span{flex:1;min-width:0;word-break:break-word}
+.lrow.got span{color:var(--md-on-surface-subtle);text-decoration:line-through}
+.sheet .lrow{background:var(--md-surface-container)}
+.who.pvw{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.whomenu{position:fixed;z-index:65;min-width:176px;padding:6px;border-radius:18px;background:var(--md-surface-container-highest);box-shadow:0 0 0 1px var(--line),0 8px 24px rgba(0,0,0,.4);opacity:0;visibility:hidden;transform:translateY(-4px) scale(.98);transform-origin:top right;pointer-events:none;transition:opacity .15s var(--standard),transform .2s var(--emphasized),visibility 0s .2s}
+.whomenu.on{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .15s var(--standard),transform .2s var(--emphasized),visibility 0s}
+.navb{touch-action:manipulation}
+.navb svg{transition:transform .25s var(--emphasized)}
+.navb .grip{display:none;position:absolute;left:50%;bottom:6px;width:16px;height:9px;margin-left:-8px;opacity:.75;background:linear-gradient(currentColor,currentColor) 0 0/100% 2px no-repeat,linear-gradient(currentColor,currentColor) 0 50%/100% 2px no-repeat,linear-gradient(currentColor,currentColor) 0 100%/100% 2px no-repeat}
+.nav.editing .navb{touch-action:none;cursor:grab;transition:background .25s var(--emphasized),color .25s var(--emphasized),transform .3s var(--emphasized)}
+.nav.editing .navb svg{transform:translateY(-5px)}
+.nav.editing .navb .grip{display:block}
+.nav.editing .navb.drag{transition:none;z-index:2;cursor:grabbing;box-shadow:0 6px 18px rgba(0,0,0,.4);background:var(--md-accent);color:var(--md-on-accent)}
+.navdone{appearance:none;-webkit-appearance:none;border:0;position:fixed;z-index:41;left:50%;bottom:calc(max(14px,calc(env(safe-area-inset-bottom) + 6px)) + 62px);height:32px;padding:0 16px;border-radius:999px;background:var(--md-accent);color:var(--md-on-accent);font:500 13px/18px var(--font);letter-spacing:.1px;cursor:pointer;touch-action:manipulation;box-shadow:0 6px 18px rgba(0,0,0,.35);opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,8px);transition:opacity .2s var(--standard),transform .28s var(--emphasized),visibility 0s .28s}
+.nav.editing + .navdone{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0);transition:opacity .2s var(--standard),transform .28s var(--emphasized),visibility 0s}
+.nblk{position:relative}
+.nblk.nt>.nbx{position:absolute;top:8px;right:8px;z-index:2}
+.nblk.nt .field textarea{padding-right:44px}
+.nbx{all:unset;box-sizing:border-box;position:relative;overflow:hidden;flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;cursor:pointer;touch-action:manipulation;background:var(--md-surface-container-high);color:var(--md-on-surface-variant)}
+.nbx svg{width:var(--ic-s);height:var(--ic-s);fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.nlh{display:flex;align-items:center;justify-content:space-between;margin:0 4px 6px 12px;font-size:13px;line-height:18px;font-weight:500;letter-spacing:.3px;color:var(--md-on-surface-variant)}
+.nadd{display:flex;gap:8px;margin:0 0 12px}
+.nadd .btn{flex:1}
+.nc .ntx+.nli,.nc .nli+.ntx,.nc .ntx+.ntx,.nc .nli+.nli{margin-top:6px}
+.selbar{position:sticky;top:0;z-index:35;background:var(--md-surface);padding:max(8px,env(safe-area-inset-top)) 0 8px;margin:calc(-1*max(8px,env(safe-area-inset-top))) 0 4px}
 .gem{object-fit:contain;display:block;pointer-events:none}
 .navb .gem{width:var(--ic-l);height:var(--ic-l)}
 .wimg .gem{width:44px;height:44px}
@@ -508,7 +551,6 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
   </div>
   <p class="sub in" id="sub" style="--i:1"></p>
   <div id="msg" class="err" role="alert"></div>
-  <div class="pv" id="pv" hidden><span>Вид Леры, только просмотр</span><button class="btn text state" id="pvOff" type="button">Выйти</button></div>
 
   <div id="vTasks">
   <div id="tiles"></div>
@@ -560,6 +602,11 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
   <div id="list"></div>
   </div>
   <div id="vNotes" hidden>
+    <div class="selbar" id="nselbar" hidden>
+      <button class="ibtn state" id="nselX" type="button" aria-label="Отменить выбор"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
+      <span class="cnt" id="nselN">Выбрано: 0</span>
+      <button class="btn filled sm state" id="nselDel" type="button" disabled>Удалить</button>
+    </div>
     <div id="noteList"></div>
   </div>
   <div id="vWish" hidden>
@@ -583,12 +630,15 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
   <button class="navb state" data-v="notes" type="button" aria-label="Заметки"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></button>
   <button class="navb state" data-v="wish" type="button" aria-label="Виш-лист"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(12 12.4) scale(.84) translate(-12 -12.4)"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></g></svg></button>
 </nav>
+<button class="navdone" id="navDone" type="button">Готово</button>
 <button class="fab state" id="fab" type="button" hidden aria-label="Новая хотелка"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 <div class="scrim" id="scrim" aria-hidden="true"></div>
 <div class="image-preview" id="imagePreview" aria-hidden="true">
   <button class="image-preview-close" id="imagePreviewClose" type="button" aria-label="Закрыть">×</button>
   <img id="imagePreviewImg" alt="Предпросмотр изображения">
 </div>
+
+<div class="whomenu" id="whoMenu" role="menu"><button class="fopt state" id="whoExit" type="button" role="menuitem">Выйти из просмотра</button></div>
 
 <!-- срок -->
 <div class="sheet" id="shDue" role="dialog" aria-modal="true" aria-labelledby="dueH" aria-hidden="true">
@@ -675,7 +725,11 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
     <button class="ibtn state" id="nDel" type="button" aria-label="Удалить заметку" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>
   </div>
   <div class="field slim"><input id="nTitle" placeholder=" " maxlength="120" autocomplete="off" autocapitalize="sentences"><label for="nTitle">Заголовок</label></div>
-  <div class="field area"><textarea id="nText" placeholder=" " maxlength="5000" rows="4" autocapitalize="sentences"></textarea><label for="nText">Заметка</label></div>
+  <div id="nBlocks"></div>
+  <div class="nadd">
+    <button class="btn tonal sm state" id="nAddText" type="button">+ Текст</button>
+    <button class="btn tonal sm state" id="nAddList" type="button">+ Список</button>
+  </div>
   <div class="warn" id="nHint"></div>
   <div class="wact">
     <button class="btn tonal full state" data-close type="button">Отмена</button>
@@ -731,7 +785,7 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
 </div>
 
 <script>
-var APP_VERSION="1.11.0";
+var APP_VERSION="1.13.0";
 var wishes=[],notes=[],gift=null,giftKey="",wf="all",cropBack=false;
 try{var _wf=localStorage.getItem("wf");if(_wf==="mine"||_wf==="all"||_wf==="other")wf=_wf}catch(e){}
 var tg=Telegram.WebApp;tg.ready();tg.expand();
@@ -1228,11 +1282,12 @@ $("allGo").onclick=function(){
 
 /* ---------- удаление ---------- */
 var delId=null,delAct="remove";
-var delMany=null;
-function openDelMany(ids){
-  delMany=ids.slice();delId=null;
-  $("delH").textContent="Удалить хотелки?";
-  $("delText").textContent=ids.length+" "+plWish(ids.length);
+var delMany=null,delManyAct="wish_remove";
+function openDelMany(ids,kind){
+  var nt=kind==="notes";
+  delMany=ids.slice();delId=null;delManyAct=nt?"note_remove":"wish_remove";
+  $("delH").textContent=nt?"Удалить заметки?":"Удалить хотелки?";
+  $("delText").textContent=ids.length+" "+(nt?plNote(ids.length):plWish(ids.length));
   openSheet($("shDel"));
 }
 function openDel(t,a,h){delMany=null;delId=t.id;delAct=a||"remove";$("delH").textContent=h||"Удалить задачу?";$("delText").textContent=t.title;openSheet($("shDel"))}
@@ -1242,8 +1297,8 @@ $("delGo").onclick=function(){
   if(delMany){
     var ids=delMany.slice();
     (function next(){
-      if(!ids.length){b.disabled=false;delMany=null;closeSheet();exitSel();return}
-      call({action:"wish_remove",id:ids.shift()}).then(function(d){if(!d){b.disabled=false;return}next()});
+      if(!ids.length){b.disabled=false;delMany=null;closeSheet();exitSel();exitNSel();return}
+      call({action:delManyAct,id:ids.shift()}).then(function(d){if(!d){b.disabled=false;return}next()});
     })();
     return;
   }
@@ -1645,49 +1700,204 @@ $("wOk").onclick=function(){
 };
 $("wDel").onclick=function(){if(ready&&wishEdit)openDel(wishEdit,"wish_remove","Удалить хотелку?")};
 /* ---------- заметки ---------- */
-var noteEdit=null;
+var noteEdit=null,nBlocks=[];
+var nSelMode=false,nSel={},nlpT=0,nlpX=0,nlpY=0,nlpFired=false;
 function noteDate(ts){
   var d=new Date(ts*1000),o={day:"numeric",month:"short"};
   if(d.getFullYear()!==new Date().getFullYear())o.year="numeric";
   return d.toLocaleDateString("ru-RU",o)}
+function plNote(n){var a=n%10,b=n%100;return a===1&&b!==11?"заметку":(a>=2&&a<=4&&(b<12||b>14))?"заметки":"заметок"}
+function nSelCount(){return Object.keys(nSel).length}
+function paintNSel(){
+  [].forEach.call($("noteList").querySelectorAll(".nc"),function(el){
+    var on=!!nSel[el.dataset.id];el.classList.toggle("sel",on);
+    var ck=el.querySelector(".wck");if(ck)ck.classList.toggle("on",on)})}
+function updateNSelUI(){
+  var was=!$("nselbar").hidden;
+  $("vNotes").classList.toggle("nsel",nSelMode);
+  $("nselbar").hidden=!nSelMode;
+  $("nselN").textContent="Выбрано: "+nSelCount();$("nselDel").disabled=!nSelCount();
+  if(was!==nSelMode&&nSelMode){var el=$("nselbar");el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop")}
+  applyFab()}
+function enterNSel(id){
+  if(viewAs||nSelMode)return;
+  nSelMode=true;nSel={};nSel[id]=1;
+  try{tg.HapticFeedback.impactOccurred("medium")}catch(e){}
+  updateNSelUI();paintNSel()}
+function exitNSel(){
+  if(!nSelMode)return;
+  nSelMode=false;nSel={};updateNSelUI();paintNSel()}
+function toggleNSel(id){
+  if(nSel[id])delete nSel[id];else nSel[id]=1;
+  try{tg.HapticFeedback.impactOccurred("light")}catch(e){}
+  if(!nSelCount()){exitNSel();return}
+  updateNSelUI();paintNSel()}
+$("nselX").onclick=exitNSel;
+$("nselDel").onclick=function(){if(nSelCount())openDelMany(Object.keys(nSel).map(Number),"notes")};
+document.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&nSelMode&&!curSheet)exitNSel()});
+
 function renderNotes(){
-  var L=$("noteList");L.textContent="";
+  var L=$("noteList"),prev={};
+  [].forEach.call(L.querySelectorAll(".nc"),function(el){prev[el.dataset.id]=el.getBoundingClientRect().top});
+  if(nSelMode){
+    var have={};notes.forEach(function(n){have[n.id]=1});
+    Object.keys(nSel).forEach(function(k){if(!have[k])delete nSel[k]});
+    if(!nSelCount()){nSelMode=false;updateNSelUI()}
+  }
+  L.textContent="";
   if(!notes.length){L.appendChild(mk("div","empty",viewAs?"Заметки Леры личные, их не видно":"Пусто. Нажми +, чтобы добавить заметку"));return}
   var g=mk("div","group");
   notes.forEach(function(n){
-    var c=mk("div","card nc tap state");
+    var c=mk("div","card nc tap state"+(n.done?" dim fin":""));c.dataset.id=n.id;
     if(n.title)c.appendChild(mk("div","t",n.title));
-    if(n.body)c.appendChild(mk("div","ntx",n.body));
-    c.appendChild(mk("div","d",noteDate(n.upd)));
-    c.onclick=function(){if(!viewAs)openNote(n)};
+    n.blocks.forEach(function(bl,bi){
+      if(bl.type==="list"){
+        var box=mk("div","nli");
+        bl.items.slice(0,8).forEach(function(it,i){
+          var r=mk("button","irow state"+(it.c?" got":""));r.type="button";
+          var cb=mk("span","cb");cb.innerHTML=svg(ICON.ok);
+          r.appendChild(cb);r.appendChild(mk("span","nm",it.t));
+          r.onclick=function(ev){
+            ev.stopPropagation();
+            if(nlpFired){nlpFired=false;return}
+            if(nSelMode){toggleNSel(n.id);return}
+            if(viewAs)return;
+            call({action:"note_toggle",id:n.id,block:bi,idx:i,checked:!it.c})};
+          box.appendChild(r)});
+        if(bl.items.length>8)box.appendChild(mk("div","d","и ещё "+(bl.items.length-8)));
+        c.appendChild(box)
+      }else c.appendChild(mk("div","ntx",bl.t));
+    });
+    var a=mk("div","act");
+    a.appendChild(mk("div","d",noteDate(n.upd)));
+    a.appendChild(act(n.done?"Вернуть":"Сделал",n.done?"tonal":"filled",function(b){
+      if(viewAs||nSelMode)return;
+      b.disabled=true;
+      call({action:"note_done",id:n.id,value:!n.done}).then(function(){b.disabled=false})}));
+    c.appendChild(a);
+    var ck=mk("span","wck");ck.innerHTML=svg(ICON.ok);c.appendChild(ck);
+    c.addEventListener("pointerdown",function(ev){
+      nlpFired=false;
+      if(viewAs||nSelMode)return;
+      if(ev.target.closest&&ev.target.closest(".act .btn"))return;
+      nlpX=ev.clientX;nlpY=ev.clientY;clearTimeout(nlpT);
+      nlpT=setTimeout(function(){nlpFired=true;enterNSel(n.id)},450)});
+    ["pointerup","pointercancel","pointerleave"].forEach(function(t){c.addEventListener(t,function(){clearTimeout(nlpT)})});
+    c.addEventListener("pointermove",function(ev){if(Math.abs(ev.clientX-nlpX)>10||Math.abs(ev.clientY-nlpY)>10)clearTimeout(nlpT)});
+    c.addEventListener("contextmenu",function(ev){ev.preventDefault()});
+    c.addEventListener("click",function(){
+      if(nlpFired){nlpFired=false;return}
+      if(nSelMode){toggleNSel(n.id);return}
+      if(!viewAs)openNote(n)});
     g.appendChild(c);
   });
   L.appendChild(g);
+  paintNSel();
+  if(!reduce&&view==="notes"){
+    [].forEach.call(L.querySelectorAll(".nc"),function(el){
+      var p=prev[el.dataset.id];if(p==null||!el.animate)return;
+      var dy=p-el.getBoundingClientRect().top;
+      if(Math.abs(dy)>1)el.animate([{transform:"translateY("+dy+"px)"},{transform:"none"}],{duration:380,easing:"cubic-bezier(.2,0,0,1)"})})}
 }
-function nAuto(){var t=$("nText");t.style.height="auto";t.style.height=Math.max(140,Math.min(280,t.scrollHeight))+"px"}
-function syncNote(){$("nOk").disabled=!($("nTitle").value.trim()||$("nText").value.trim())}
+
+/* редактор: блоки текста и списков в любом порядке */
+function ntaAuto(t){t.style.height="auto";t.style.height=Math.max(76,Math.min(220,t.scrollHeight))+"px"}
+function syncNote(){
+  var ok=!!$("nTitle").value.trim()||nBlocks.some(function(b){
+    return b.type==="text"?!!b.t.trim():(b.items.length>0||!!(b.draft||"").trim())});
+  $("nOk").disabled=!ok}
+function renderNBlocks(){
+  var B=$("nBlocks");B.textContent="";
+  nBlocks.forEach(function(b,bi){
+    var w=mk("div","nblk "+(b.type==="text"?"nt":"nl"));
+    var x=mk("button","nbx state");x.type="button";x.setAttribute("aria-label","Убрать блок");x.innerHTML=svg(ICON.x);
+    x.onclick=function(){nBlocks.splice(bi,1);renderNBlocks();syncNote()};
+    if(b.type==="text"){
+      var f=mk("div","field area"),ta=document.createElement("textarea");
+      ta.id="nt"+bi;ta.placeholder=" ";ta.maxLength=5000;ta.rows=3;ta.setAttribute("autocapitalize","sentences");ta.value=b.t;
+      var lb=mk("label",null,"Текст");lb.htmlFor=ta.id;
+      f.appendChild(ta);f.appendChild(lb);w.appendChild(f);w.appendChild(x);
+      ta.addEventListener("input",function(){b.t=ta.value;ntaAuto(ta);syncNote()});
+    }else{
+      var hd=mk("div","nlh");hd.appendChild(mk("span",null,"Список"));hd.appendChild(x);w.appendChild(hd);
+      var rows=mk("div","litems");w.appendChild(rows);
+      var paint=function(){
+        rows.textContent="";
+        b.items.forEach(function(it,i){
+          var r=mk("div","lrow"+(it.c?" got":""));
+          r.appendChild(mk("span",null,it.t));
+          r.appendChild(iconAct("Убрать пункт",ICON.x,function(){b.items.splice(i,1);paint();syncNote()}));
+          rows.appendChild(r)})};
+      paint();
+      var f2=mk("div","field slim has-add"),inp=document.createElement("input");
+      inp.id="ni"+bi;inp.placeholder=" ";inp.maxLength=200;inp.autocomplete="off";inp.setAttribute("autocapitalize","sentences");inp.setAttribute("enterkeyhint","done");inp.value=b.draft||"";
+      var l2=mk("label",null,"Пункт");l2.htmlFor=inp.id;
+      var add=mk("button","addbtn");add.type="button";add.setAttribute("aria-label","Добавить пункт");add.innerHTML=svg(ICON.plus);add.disabled=!inp.value.trim();
+      var addIt=function(){
+        var v=inp.value.replace(/\s+/g," ").trim().slice(0,200);
+        if(!v||b.items.length>=100)return;
+        b.items.push({t:v,c:false});b.draft="";inp.value="";add.disabled=true;
+        paint();rows.scrollTop=rows.scrollHeight;syncNote()};
+      inp.addEventListener("input",function(){b.draft=inp.value;add.disabled=!inp.value.trim();syncNote()});
+      inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();addIt()}});
+      add.onclick=function(){addIt();inp.focus()};
+      f2.appendChild(inp);f2.appendChild(l2);f2.appendChild(add);w.appendChild(f2);
+    }
+    B.appendChild(w)});
+  [].forEach.call(B.querySelectorAll("textarea"),ntaAuto)}
+function focusLastBlock(){
+  var last=$("nBlocks").lastElementChild;if(!last)return;
+  var el=last.querySelector("textarea,input");
+  if(el){el.focus();try{last.scrollIntoView({block:"nearest",behavior:"smooth"})}catch(e){}}}
 function openNote(n){
   noteEdit=n||null;
   $("nH").textContent=n?"Заметка":"Новая заметка";
-  $("nTitle").value=n?n.title:"";$("nText").value=n?n.body:"";
+  $("nTitle").value=n?n.title:"";
+  nBlocks=n?n.blocks.map(function(b){return b.type==="list"?{type:"list",items:b.items.map(function(i){return {t:i.t,c:i.c}}),draft:""}:{type:"text",t:b.t}}):[];
+  if(!nBlocks.length)nBlocks=[{type:"text",t:""}];
+  renderNBlocks();
   $("nOk").textContent=n?"Сохранить":"Добавить";
   $("nDel").hidden=!n;$("nHint").textContent="";
-  syncNote();openSheet($("shNote"));nAuto();
-}
+  syncNote();openSheet($("shNote"))}
 $("nTitle").addEventListener("input",syncNote);
-$("nText").addEventListener("input",function(){syncNote();nAuto()});
+$("nAddText").onclick=function(){nBlocks.push({type:"text",t:""});renderNBlocks();syncNote();focusLastBlock()};
+$("nAddList").onclick=function(){nBlocks.push({type:"list",items:[],draft:""});renderNBlocks();syncNote();focusLastBlock()};
 $("nOk").onclick=function(){
   if(!ready)return;
+  var out=[];
+  nBlocks.forEach(function(b){
+    if(b.type==="text"){var t=b.t.trim();if(t)out.push({type:"text",t:t})}
+    else{
+      var items=b.items.slice(),d=(b.draft||"").replace(/\s+/g," ").trim();
+      if(d)items.push({t:d.slice(0,200),c:false});
+      if(items.length)out.push({type:"list",items:items})}});
   var b=this,lab=b.textContent;b.disabled=true;b.textContent="Сохраняю…";
-  var inp={action:noteEdit?"note_edit":"note_add",title:$("nTitle").value.trim(),body:$("nText").value.trim()};
+  var inp={action:noteEdit?"note_edit":"note_add",title:$("nTitle").value.trim(),blocks:out};
   if(noteEdit)inp.id=noteEdit.id;
   call(inp).then(function(d){b.textContent=lab;if(d)closeSheet();syncNote()});
 };
 $("nDel").onclick=function(){
   if(!ready||!noteEdit)return;
-  var n=noteEdit,t=n.title||n.body.split("\n")[0].slice(0,60);
-  openDel({id:n.id,title:t},"note_remove","Удалить заметку?");
+  var n=noteEdit,t=n.title;
+  if(!t){var f=n.blocks[0];t=f?(f.type==="list"?(f.items[0]?f.items[0].t:"Список"):f.t.split("\n")[0]):"Заметка"}
+  openDel({id:n.id,title:t.slice(0,60)},"note_remove","Удалить заметку?");
 };
+
+/* ---------- плашка просмотра: зажать, чтобы выйти ---------- */
+var whoT=0;
+function hideWhoMenu(){$("whoMenu").classList.remove("on")}
+function showWhoMenu(){
+  var r=$("who").getBoundingClientRect(),m=$("whoMenu");
+  m.style.top=(r.bottom+8)+"px";m.style.right=Math.max(12,innerWidth-r.right)+"px";
+  m.classList.add("on");
+  try{tg.HapticFeedback.impactOccurred("medium")}catch(e){}}
+$("who").addEventListener("pointerdown",function(){clearTimeout(whoT);if(!viewAs)return;whoT=setTimeout(showWhoMenu,450)});
+["pointerup","pointercancel","pointerleave"].forEach(function(t){$("who").addEventListener(t,function(){clearTimeout(whoT)})});
+$("who").addEventListener("contextmenu",function(e){e.preventDefault()});
+document.addEventListener("pointerdown",function(ev){
+  if($("whoMenu").classList.contains("on")&&!(ev.target.closest&&ev.target.closest("#whoMenu")))hideWhoMenu()},true);
+$("whoExit").onclick=function(){hideWhoMenu();call({action:"preview",value:false})};
+
 $("fab").onclick=function(){
   if(viewAs){showErr("Режим просмотра: действия отключены");return}
   if(view==="notes")openNote(null);else openWish(null)};
@@ -1695,15 +1905,16 @@ function applyFab(){
   var f=$("fab");
   f.hidden=view==="tasks";
   f.setAttribute("aria-label",view==="notes"?"Новая заметка":"Новая хотелка");
-  f.classList.toggle("gone",view==="wish"&&!!selMode)}
+  f.classList.toggle("gone",(view==="wish"&&!!selMode)||(view==="notes"&&nSelMode))}
 
 var view="tasks",swapTm=0;
-var VORDER=["tasks","notes","wish"],VIEWEL={tasks:"vTasks",notes:"vNotes",wish:"vWish"},VTITLE={tasks:"Задачи",notes:"Заметки",wish:"Виш-лист"};
+var VIEWEL={tasks:"vTasks",notes:"vNotes",wish:"vWish"},VTITLE={tasks:"Задачи",notes:"Заметки",wish:"Виш-лист"};
+function navOrder(){return [].map.call($("nav").children,function(b){return b.dataset.v})}
 function viewEl(v){return $(VIEWEL[v])}
 function setView(v){
   if(v===view)return;
-  hideTip();setFilter(false);if(selMode)exitSel();
-  var old=viewEl(view),nw=viewEl(v),fwd=VORDER.indexOf(v)>VORDER.indexOf(view);
+  hideTip();setFilter(false);if(selMode)exitSel();if(nSelMode)exitNSel();
+  var old=viewEl(view),nw=viewEl(v),ord=navOrder(),fwd=ord.indexOf(v)>ord.indexOf(view);
   view=v;
   [].forEach.call($("nav").children,function(b){b.classList.toggle("on",b.dataset.v===v)});
   clearTimeout(swapTm);
@@ -1730,14 +1941,75 @@ function navFix(){
   $("fab").style.transform="translateY("+(d>120?d:0)+"px)";
 }
 addEventListener("resize",navFix);
-[].forEach.call($("nav").children,function(b){b.onclick=function(){setView(b.dataset.v)}});
+/* ---------- порядок вкладок: зажми бар, потяни за полоски ---------- */
+(function(){
+  var o,n=$("nav"),ids=navOrder();
+  try{o=JSON.parse(localStorage.getItem("navorder"))}catch(e){}
+  if(o&&o.length===ids.length&&ids.every(function(i){return o.indexOf(i)>=0}))
+    o.forEach(function(v){n.appendChild(n.querySelector('[data-v="'+v+'"]'))});
+  [].forEach.call(n.children,function(b){var g=document.createElement("span");g.className="grip";g.setAttribute("aria-hidden","true");b.appendChild(g)});
+})();
+var navEdit=false,navLP=0,navLX=0,navLY=0,navDrag=null,navSkip=false,NAVW=68;
+function setNavEdit(on){
+  navEdit=on;$("nav").classList.toggle("editing",on);
+  if(!on){navDrag=null;[].forEach.call($("nav").children,function(b){b.style.transform="";b.classList.remove("drag")})}}
+$("nav").addEventListener("pointerdown",function(ev){
+  navSkip=false;
+  var b=ev.target.closest&&ev.target.closest(".navb");if(!b)return;
+  if(navEdit){
+    var btns=[].slice.call($("nav").children);
+    navDrag={b:b,i:btns.indexOf(b),j:btns.indexOf(b),x0:ev.clientX,id:ev.pointerId,btns:btns};
+    try{b.setPointerCapture(ev.pointerId)}catch(e){}
+    b.classList.add("drag");
+    try{tg.HapticFeedback.impactOccurred("light")}catch(e){}
+    return}
+  navLX=ev.clientX;navLY=ev.clientY;clearTimeout(navLP);
+  navLP=setTimeout(function(){navSkip=true;setNavEdit(true);try{tg.HapticFeedback.impactOccurred("medium")}catch(e){}},500)});
+$("nav").addEventListener("pointermove",function(ev){
+  if(!navDrag){if(Math.abs(ev.clientX-navLX)>10||Math.abs(ev.clientY-navLY)>10)clearTimeout(navLP);return}
+  if(ev.pointerId!==navDrag.id)return;
+  var d=navDrag,n=d.btns.length;
+  var dx=Math.max(-d.i*NAVW,Math.min((n-1-d.i)*NAVW,ev.clientX-d.x0));
+  d.b.style.transform="translateX("+dx+"px) scale(1.08)";
+  var j=Math.max(0,Math.min(n-1,Math.round(d.i+dx/NAVW)));
+  if(j!==d.j){d.j=j;try{tg.HapticFeedback.selectionChanged()}catch(e){}}
+  d.btns.forEach(function(o,k){
+    if(o===d.b)return;
+    var s=(d.i<k&&k<=j)?-NAVW:(j<=k&&k<d.i)?NAVW:0;
+    o.style.transform=s?"translateX("+s+"px)":""})});
+function navDrop(ev){
+  clearTimeout(navLP);
+  var d=navDrag;if(!d||(ev.pointerId!==undefined&&ev.pointerId!==d.id))return;
+  navDrag=null;
+  d.b.classList.remove("drag");
+  d.b.style.transform="translateX("+((d.j-d.i)*NAVW)+"px)";
+  setTimeout(function(){
+    var arr=d.btns.slice();arr.splice(d.i,1);arr.splice(d.j,0,d.b);
+    var nv=$("nav");
+    arr.forEach(function(el){el.style.transition="none";el.style.transform="";nv.appendChild(el)});
+    void nv.offsetWidth;
+    arr.forEach(function(el){el.style.transition=""});
+    try{localStorage.setItem("navorder",JSON.stringify(navOrder()))}catch(e){}
+  },300)}
+$("nav").addEventListener("pointerup",navDrop);
+$("nav").addEventListener("pointercancel",navDrop);
+$("nav").addEventListener("pointerleave",function(){clearTimeout(navLP)});
+$("nav").addEventListener("contextmenu",function(e){e.preventDefault()});
+$("navDone").onclick=function(){setNavEdit(false)};
+document.addEventListener("pointerdown",function(ev){
+  if(navEdit&&!(ev.target.closest&&(ev.target.closest("#nav")||ev.target.closest("#navDone"))))setNavEdit(false)},true);
+document.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&navEdit)setNavEdit(false)});
+[].forEach.call($("nav").children,function(b){b.onclick=function(){
+  if(navEdit||navSkip){navSkip=false;return}
+  setView(b.dataset.v)}});
 
 function render(){
   if(!role)return;
   $("nav").hidden=false;
   $("who").textContent=role==="me"?"Тёма":viewAs?"Лера · просмотр":"Лера";
   $("sub").textContent="";
-  $("pv").hidden=!viewAs;
+  $("who").classList.toggle("pvw",viewAs);
+  if(!viewAs)hideWhoMenu();
   applyForm();
   var kt=JSON.stringify([role,viewAs,rating,moodv,!!(askSent&&Date.now()-askSent<600000)]);
   if(kt!==keys.t){keys.t=kt;renderTiles()}
@@ -1955,7 +2227,6 @@ function tick(){
 }
 setInterval(tick,15000);
 
-$("pvOff").onclick=function(){call({action:"preview",value:false})};
 document.addEventListener("visibilitychange",function(){if(!document.hidden)call({action:"list"},true)});
 $("ver").textContent="Версия "+APP_VERSION;
 setMode("task");
