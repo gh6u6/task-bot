@@ -662,7 +662,7 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
 </div>
 
 <script>
-var APP_VERSION="1.9.10";
+var APP_VERSION="1.9.11";
 var wishes=[],gift=null,giftKey="",wf="all",cropBack=false;
 try{var _wf=localStorage.getItem("wf");if(_wf==="mine"||_wf==="all"||_wf==="other")wf=_wf}catch(e){}
 var tg=Telegram.WebApp;tg.ready();tg.expand();
@@ -695,6 +695,7 @@ var ICON={
   cart:'<path d="M3 4h2l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.2a1.5 1.5 0 0 0 1.5-1.1L20 8H6"/><path d="M9.5 20h.01M17 20h.01"/>',
   star:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
+  pencil:'<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/>',
   trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',
   minus:'<path d="M5 12h14"/>',
   x:'<path d="m7 7 10 10M17 7 7 17"/>',
@@ -1231,7 +1232,7 @@ function card(t){
   if(sb)a.appendChild(sb.tog);
   if(role==="her"){
     a.appendChild(iconAct("Удалить",ICON.trash,function(){openDel(t)}));
-    if(t.status==="open")a.appendChild(act("Изменить","tonal",function(){startEdit(t)}));
+    if(t.status==="open")a.appendChild(iconAct("Изменить",ICON.pencil,function(){startEdit(t)}));
     if(t.status==="done"){
       a.appendChild(btn("Не сделано","tonal",{action:"redo",id:t.id}));
       a.appendChild(act("Подтвердить","filled",function(){openRate(t)}));
@@ -1355,7 +1356,7 @@ function renderWish(){
     var h=hostOf(w.url||"");if(h)meta.push(h);
     if(meta.length)b.appendChild(mk("div","d",meta.join(" · ")));
     var a=mk("div","act");
-    if(w.owner===role)a.appendChild(act("Изменить","tonal",function(){openWish(w)}));
+    if(w.owner===role)a.appendChild(iconAct("Изменить",ICON.pencil,function(){openWish(w)}));
     if(w.url)a.appendChild(act("Купить","filled",function(){openUrl(w.url)}));
     if(a.childNodes.length)b.appendChild(a);
     c.appendChild(im);c.appendChild(b);
