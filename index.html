@@ -394,8 +394,8 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
 .selmode .wc:not(.mine){opacity:.45}
 .wtitle{display:flex;align-items:center;gap:6px;min-width:0}
 .wtitle .t{min-width:0}
-.dbtn.wedit{flex:none;width:22px;height:22px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--md-on-surface-variant);display:inline-grid;place-items:center;transition:opacity .2s var(--standard),scale .25s var(--emphasized),transform .2s var(--emphasized)}
-.dbtn.wedit svg{width:16px;height:16px}
+.dbtn.wedit{flex:none;width:18px;height:18px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--md-on-surface-variant);display:inline-grid;place-items:center;transition:opacity .2s var(--standard),scale .25s var(--emphasized),transform .2s var(--emphasized)}
+.dbtn.wedit svg{width:13px;height:13px}
 .dbtn.wedit::before{display:none}
 .wc.sel .dbtn.wedit,.selmode .dbtn.wedit{opacity:0;scale:.6;pointer-events:none}
 .dbtn:active{transform:scale(.88)}
@@ -671,7 +671,7 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
 </div>
 
 <script>
-var APP_VERSION="1.9.13";
+var APP_VERSION="1.9.14";
 var wishes=[],gift=null,giftKey="",wf="all",cropBack=false;
 try{var _wf=localStorage.getItem("wf");if(_wf==="mine"||_wf==="all"||_wf==="other")wf=_wf}catch(e){}
 var tg=Telegram.WebApp;tg.ready();tg.expand();
