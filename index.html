@@ -346,7 +346,7 @@ body.sheet-open .scrim{opacity:1;visibility:visible;pointer-events:auto;transiti
 .card .row{gap:10px;align-items:center}
 .card .btn{height:32px;padding:0 14px;border-radius:999px;font:500 13px/18px var(--font)}
 .desc{margin-top:1px;font-size:13px;line-height:18px;letter-spacing:.1px;color:var(--md-on-surface-variant);word-break:break-word;white-space:pre-line}
-.nav{will-change:transform;position:fixed;z-index:40;left:50%;bottom:max(14px,calc(env(safe-area-inset-bottom) + 6px));transform:translateX(-50%);display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--md-surface-container-high);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.nav{will-change:auto;position:fixed;z-index:40;left:50%;bottom:max(14px,calc(env(safe-area-inset-bottom) + 6px));transform:translateX(-50%);display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--md-surface-container-high);box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .navb{all:unset;box-sizing:border-box;position:relative;overflow:hidden;width:64px;height:44px;padding:0;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;font:500 14px/20px var(--font);letter-spacing:.1px;color:var(--md-on-surface-variant);transition:background .25s var(--emphasized),color .25s var(--emphasized);-webkit-user-select:none;user-select:none}
 .navb svg{flex:none;width:var(--ic-l);height:var(--ic-l);fill:none;stroke:currentColor;stroke-width:var(--ic-w);stroke-linecap:round;stroke-linejoin:round}
 .navb.on{background:var(--md-accent);color:var(--md-on-accent)}
@@ -392,8 +392,10 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
 .wc.sel .wimg{transform:scale(.92)}
 .selmode .wc.mine{cursor:pointer}
 .selmode .wc:not(.mine){opacity:.45}
-.wc.mine .wbody{padding-right:34px}
-.dbtn.wedit{position:absolute;right:8px;top:8px;background:var(--md-surface-container-highest);transition:opacity .2s var(--standard),scale .25s var(--emphasized),transform .2s var(--emphasized)}
+.wtitle{display:flex;align-items:center;gap:6px;min-width:0}
+.wtitle .t{min-width:0}
+.dbtn.wedit{flex:none;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--md-on-surface-variant);display:inline-grid;place-items:center;transition:opacity .2s var(--standard),scale .25s var(--emphasized),transform .2s var(--emphasized)}
+.dbtn.wedit::before{display:none}
 .wc.sel .dbtn.wedit,.selmode .dbtn.wedit{opacity:0;scale:.6;pointer-events:none}
 .dbtn:active{transform:scale(.88)}
 .wc .act{transition:opacity .2s var(--standard)}
@@ -1355,8 +1357,8 @@ function renderWish(){
       img.onerror=function(){im.textContent="";im.appendChild(giftNode())};
       img.src=w.image;im.appendChild(img);
     }else im.appendChild(giftNode());
-    var b=mk("div","wbody");b.appendChild(mk("div","t",w.title));
-    if(w.desc)b.appendChild(mk("div","desc wdesc",w.desc));
+    var b=mk("div","wbody"),titleRow=mk("div","wtitle");titleRow.appendChild(mk("div","t",w.title));
+    b.appendChild(titleRow);if(w.desc)b.appendChild(mk("div","desc wdesc",w.desc));
     var meta=[];
     if(wf==="all")meta.push(w.owner==="me"?"Тёма":"Лера");
     var h=hostOf(w.url||"");if(h)meta.push(h);
@@ -1368,7 +1370,7 @@ function renderWish(){
     var ck=mk("span","wck");ck.innerHTML=svg(ICON.ok);
     if(mine){
       c.appendChild(ck);if(sel[w.id]){c.classList.add("sel");ck.classList.add("on")}
-      var pe=iconAct("Изменить",ICON.pencil,function(){openWish(w)});pe.classList.add("wedit");c.appendChild(pe);
+      var pe=iconAct("Изменить",ICON.pencil,function(){openWish(w)});pe.classList.add("wedit");titleRow.appendChild(pe);
     }
     c.addEventListener("pointerdown",function(ev){
       wlpFired=false;
@@ -1550,7 +1552,7 @@ var fullH=innerHeight;
 function navFix(){
   if(innerHeight>fullH)fullH=innerHeight;
   var d=fullH-innerHeight;
-  $("nav").style.transform="translate(-50%,"+(d>120?d:0)+"px)";
+  $("nav").style.transform="translateX(-50%)";
   $("fab").style.transform="translateY("+(d>120?d:0)+"px)";
 }
 addEventListener("resize",navFix);
