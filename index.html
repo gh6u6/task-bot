@@ -84,7 +84,7 @@ button{font-family:inherit}
 .state::before{content:"";position:absolute;inset:0;background:currentColor;opacity:0;pointer-events:none;transition:opacity .25s var(--standard)}
 @media (hover:hover) and (pointer:fine){.state:hover::before{opacity:var(--state-hover)}}
 .state:focus-visible::before{opacity:var(--state-focus)}
-.state:active::before{opacity:var(--state-press)}
+.state:active::before{opacity:var(--state-press);transition-delay:.12s}
 .state:focus-visible{outline:none}
 .ripple{position:absolute;border-radius:50%;background:currentColor;opacity:.10;transform:scale(0);animation:ripple .7s var(--standard) forwards;pointer-events:none}
 @keyframes ripple{to{transform:scale(1);opacity:0}}
@@ -632,7 +632,7 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
 </div>
 
 <script>
-var APP_VERSION="1.9.5";
+var APP_VERSION="1.9.6";
 var wishes=[],gift=null,giftKey="",wf="all",cropBack=false;
 try{var _wf=localStorage.getItem("wf");if(_wf==="mine"||_wf==="all"||_wf==="other")wf=_wf}catch(e){}
 var tg=Telegram.WebApp;tg.ready();tg.expand();
@@ -696,7 +696,6 @@ function agoText(ts){
 
 /* ---------- запрет приближения ---------- */
 ["gesturestart","gesturechange","gestureend"].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault()},{passive:false})});
-document.addEventListener("touchmove",function(e){if(e.touches.length>1)e.preventDefault()},{passive:false});
 addEventListener("wheel",function(e){if(e.ctrlKey)e.preventDefault()},{passive:false});
 
 /* ---------- тема ---------- */
@@ -920,8 +919,8 @@ $("shOk").addEventListener("click",function(){if(!ready)return;setDue(sheetTs())
 $("shNone").addEventListener("click",function(){if(!ready)return;setDue(null);closeSheet()});
 
 /* ---------- API ---------- */
-var viewAs=false,busyTouch=false,scrolling=false,sct=0,pend=null,pendRender=false,sig="";
-function busy(){return busyTouch||scrolling}
+var viewAs=false,busyTouch=false,scrolling=false,sct=0,pend=null,pendRender=false,sig="",animUntil=0,keys={};
+function busy(){return busyTouch||scrolling||Date.now()<animUntil}
 function flush(){
   if(busy())return;
   if(pend){var d=pend;pend=null;apply(d);pendRender=true}
@@ -1119,13 +1118,36 @@ function shopBlock(t){
   var prow=mk("div","prow");prow.appendChild(tr);prow.appendChild(chv);box.appendChild(prow);
   var can=role==="me"&&t.status==="open";
   var sw=mk("div","sw"),sl=mk("div","sl");sw.appendChild(sl);box.appendChild(sw);
-  t.items.forEach(function(it){
+  t.items.forEach(function(it,i){Object.defineProperty(it,"_i",{value:i,writable:true,configurable:true})});
+  function recount(){
+    var g=0;t.items.forEach(function(i){if(i.got)g++});
+    pr.firstChild.textContent=g+" из "+t.items.length;
+    fl.style.width=(t.items.length?Math.round(g/t.items.length*100):0)+"%";
+  }
+  function reorder(){
+    var rows=[].slice.call(sl.children),old=rows.map(function(r){return r.getBoundingClientRect().top});
+    var sorted=rows.slice().sort(function(a,b){return (a._it.got-b._it.got)||(a._it._i-b._it._i)});
+    sorted.forEach(function(r){sl.appendChild(r)});
+    if(reduce||box.classList.contains("closed"))return;
+    rows.forEach(function(r,i){
+      var dy=old[i]-r.getBoundingClientRect().top;
+      if(Math.abs(dy)>1)r.animate([{transform:"translateY("+dy+"px)"},{transform:"none"}],{duration:320,easing:"cubic-bezier(.2,0,0,1)"});
+    });
+  }
+  var order=t.items.slice().sort(function(a,b){return (a.got-b.got)||(a._i-b._i)});
+  order.forEach(function(it){
     var r=mk(can?"button":"div","irow"+(it.got?" got":"")+(can?" state":""));
+    r._it=it;
     if(can)r.type="button";
     var cb=mk("span","cb");cb.innerHTML=svg(ICON.ok);
     r.appendChild(cb);r.appendChild(mk("span","nm",it.name));
     if(t.status==="done"&&!it.got)r.appendChild(mk("span","miss","нет"));
-    if(can)r.onclick=function(){it.got=!it.got;render();call({action:"toggle",id:t.id,item_id:it.id,got:it.got})};
+    if(can)r.onclick=function(){
+      it.got=!it.got;r.classList.toggle("got",it.got);
+      animUntil=Date.now()+400;setTimeout(flush,420);
+      recount();reorder();
+      call({action:"toggle",id:t.id,item_id:it.id,got:it.got},true);
+    };
     sl.appendChild(r);
   });
   return {tog:pr,box:box}}
@@ -1422,9 +1444,14 @@ function render(){
   $("sub").textContent="";
   $("pv").hidden=!viewAs;
   applyForm();
-  renderTiles();
-  renderList();
-  applyGift();renderWish();applyFab();
+  var kt=JSON.stringify([role,viewAs,rating,moodv,!!(askSent&&Date.now()-askSent<600000)]);
+  if(kt!==keys.t){keys.t=kt;renderTiles()}
+  var kl=JSON.stringify([role,tasks]);
+  if(kl!==keys.l){keys.l=kl;renderList()}
+  var kw=JSON.stringify([role,wishes,wf,gift&&gift.url]);
+  applyGift();
+  if(kw!==keys.w){keys.w=kw;renderWish()}
+  applyFab();
   if(role==="her")renderHints();
   if(curSheet===$("shRating"))renderRating();
   first=false;
@@ -1627,7 +1654,7 @@ function tick(){
   document.querySelectorAll("[data-ago]").forEach(function(el){el.textContent=agoText(+el.dataset.ago)});
   lastTick=n;
   if(askSent&&n-askSent>=600000){askSent=0;cross=true}
-  if(cross){pendRender=true;flush()}
+  if(cross){keys={};pendRender=true;flush()}
 }
 setInterval(tick,15000);
 
