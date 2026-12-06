@@ -175,8 +175,8 @@ button.tile:focus-visible{outline:3px solid var(--md-primary);outline-offset:-3p
 .hx svg{width:var(--ic-s);height:var(--ic-s);fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round}
 .sugp.edit .hx{display:grid;animation:hxin .2s var(--emphasized) both}
 .sugp.edit .hint{cursor:default}
-.sugp .hw,.sugp .hint{touch-action:pan-y}
-.sugp{-webkit-overflow-scrolling:touch}
+.sugp .hint{max-width:min(240px,70vw)}
+
 .hw{min-width:0}
 .hw.gone{overflow:hidden;width:0!important;margin-right:-10px;opacity:0;pointer-events:none;animation-play-state:paused;transition:width .24s var(--emphasized),margin-right .24s var(--emphasized),opacity .16s var(--standard)}
 .hw.gone .hint{transform:scale(.7);transition:transform .2s var(--emphasized)}
@@ -193,7 +193,8 @@ button.tile:focus-visible{outline:3px solid var(--md-primary);outline-offset:-3p
 .sugt .cnt{font-size:12px;line-height:16px;padding:2px 8px;border-radius:999px;background:var(--md-surface-container-highest);color:var(--md-on-surface)}
 .sugt .chev{margin-left:auto;width:var(--ic-m);height:var(--ic-m);fill:none;stroke:currentColor;stroke-width:var(--ic-w);stroke-linecap:round;stroke-linejoin:round;transition:transform .2s var(--emphasized)}
 .sugs.open .sugt .chev{transform:rotate(180deg)}
-.sugp{display:flex;flex-wrap:wrap;gap:12px 10px;-webkit-touch-callout:none;max-height:176px;overflow-y:auto;padding:var(--pad-x);border-radius:var(--shape-xl);background:var(--md-surface-container-high);scrollbar-width:none;touch-action:pan-y;overscroll-behavior:contain}
+.sugp{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,36px);grid-auto-columns:max-content;gap:12px 10px;-webkit-touch-callout:none;overflow-x:auto;overflow-y:hidden;padding:14px;border-radius:var(--shape-xl);background:var(--md-surface-container-high);scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+.sugp.one{grid-template-rows:36px}
 .sugp::-webkit-scrollbar{display:none}
 .items{display:flex;flex-wrap:wrap;gap:8px}
 .items:empty{display:none}
@@ -380,11 +381,24 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
 .zoom::-moz-range-track{height:4px;border-radius:2px;background:var(--md-surface-container-highest)}
 .zoom::-moz-range-thumb{width:24px;height:24px;border-radius:50%;border:0;background:var(--md-accent)}
 .wc{position:relative;display:flex;gap:12px;align-items:stretch;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.wc.selectable{cursor:pointer}
-.wc.selectable .wbody{padding-right:32px}
+
+
+.wc{transition:background .25s var(--emphasized),opacity .25s var(--standard)}
 .wc.sel{background:var(--md-surface-container-highest)}
-.wc.off{opacity:.45}
-.wck{position:absolute;right:12px;top:12px;width:24px;height:24px;border-radius:50%;border:2px solid var(--md-on-surface-subtle);display:grid;place-items:center;transition:background .2s var(--standard),border-color .2s var(--standard)}
+.wimg{transition:transform .3s var(--emphasized)}
+.wc.sel .wimg{transform:scale(.92)}
+.selmode .wc.mine{cursor:pointer}
+.selmode .wc:not(.mine){opacity:.45}
+.wc .wbody{transition:padding .25s var(--emphasized)}
+.selmode .wc.mine .wbody{padding-right:32px}
+.wc .act{transition:opacity .2s var(--standard)}
+.selmode .wc .act{opacity:0;pointer-events:none}
+.pop{animation:formin .3s var(--emphasized-decel) both}
+.fab{transition:scale .25s var(--emphasized),opacity .2s var(--standard)}
+.fab.gone{scale:.5;opacity:0;pointer-events:none}
+
+.wck{position:absolute;right:12px;top:12px;width:24px;height:24px;border-radius:50%;border:2px solid var(--md-on-surface-subtle);display:grid;place-items:center;opacity:0;transform:scale(.5);pointer-events:none;transition:opacity .2s var(--standard),transform .3s var(--emphasized),background .2s var(--standard),border-color .2s var(--standard)}
+.selmode .wc.mine .wck{opacity:1;transform:none}
 .wck svg{width:var(--ic-s);height:var(--ic-s);fill:none;stroke:var(--md-on-accent);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .15s var(--standard)}
 .wck.on{background:var(--md-accent);border-color:var(--md-accent)}
 .wck.on svg{opacity:1}
@@ -491,7 +505,7 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
       </div>
       <div class="items" id="fItems"></div>
       <div class="sugs" id="sugs" hidden>
-        <button class="sugt state" id="sugT" type="button" aria-expanded="false"><span>Подсказки</span><span class="cnt" id="sugC">0</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 9.5 5.5 5.5 5.5-5.5"/></svg></button>
+        <button class="sugt state" id="sugT" type="button" aria-expanded="true" hidden><span>Подсказки</span><span class="cnt" id="sugC">0</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 9.5 5.5 5.5 5.5-5.5"/></svg></button>
         <div class="sugp" id="hProd" hidden></div>
         <button class="btn filled full state" id="sugDone" type="button" hidden>Готово</button>
       </div>
@@ -648,7 +662,7 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
 </div>
 
 <script>
-var APP_VERSION="1.9.9";
+var APP_VERSION="1.9.10";
 var wishes=[],gift=null,giftKey="",wf="all",cropBack=false;
 try{var _wf=localStorage.getItem("wf");if(_wf==="mine"||_wf==="all"||_wf==="other")wf=_wf}catch(e){}
 var tg=Telegram.WebApp;tg.ready();tg.expand();
@@ -657,7 +671,7 @@ var root=document.documentElement;
 var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 var role=null,tasks=[],rating=null,rhist=[],moodv=null,sug={task:[],product:[]},first=true,lastErr=null;
 var mode="task",items=[],editId=null,dueTs=null;
-var shopClosed={},askSent=0,sugOpen=false;
+var shopClosed={},askSent=0,sugOpen=true;
 
 function $(i){return document.getElementById(i)}
 function pad(n){return n<10?"0"+n:""+n}
@@ -1321,10 +1335,14 @@ function renderWish(){
   });
   var L=$("wishList");L.textContent="";
   var list=wishes.filter(function(w){return wf==="all"||(wf==="mine"?w.owner===role:w.owner!==role)});
-  if(!list.length){L.appendChild(mk("div","empty",wf==="other"?"Пока пусто":"Пусто. Нажми +, чтобы добавить хотелку"));return}
-  var g=mk("div","group");
+  if(!list.length){wishEls={};L.appendChild(mk("div","empty",wf==="other"?"Пока пусто":"Пусто. Нажми +, чтобы добавить хотелку"));return}
+  L.classList.toggle("selmode",selMode);
+  var g=mk("div","group"),nc={};
   list.forEach(function(w){
-    var c=mk("div","card wc"),im=mk("div","wimg");
+    var mine=w.owner===role;
+    var sg=JSON.stringify([w,wf==="all",role,giftKey,!!giftPng]),old=wishEls[w.id];
+    if(old&&old.sg===sg){nc[w.id]=old;g.appendChild(old.el);return}
+    var c=mk("div","card wc"+(mine?" mine":"")),im=mk("div","wimg");
     if(w.image){
       var img=document.createElement("img");img.alt="";img.loading="lazy";
       img.onerror=function(){im.textContent="";im.appendChild(giftNode())};
@@ -1339,15 +1357,10 @@ function renderWish(){
     var a=mk("div","act");
     if(w.owner===role)a.appendChild(act("Изменить","tonal",function(){openWish(w)}));
     if(w.url)a.appendChild(act("Купить","filled",function(){openUrl(w.url)}));
-    if(a.childNodes.length&&!selMode)b.appendChild(a);
+    if(a.childNodes.length)b.appendChild(a);
     c.appendChild(im);c.appendChild(b);
-    var mine=w.owner===role;
-    if(selMode){
-      if(mine){
-        c.classList.add("selectable");if(sel[w.id])c.classList.add("sel");
-        var ck=mk("span","wck"+(sel[w.id]?" on":""));ck.innerHTML=svg(ICON.ok);c.appendChild(ck);
-      }else c.classList.add("off");
-    }
+    var ck=mk("span","wck");ck.innerHTML=svg(ICON.ok);
+    if(mine){c.appendChild(ck);if(sel[w.id]){c.classList.add("sel");ck.classList.add("on")}}
     c.addEventListener("pointerdown",function(ev){
       wlpFired=false;
       if(!mine||viewAs||selMode)return;
@@ -1362,9 +1375,12 @@ function renderWish(){
       if(wlpFired){wlpFired=false;return}
       if(selMode&&mine)toggleSel(w.id);
     });
+    nc[w.id]={sg:sg,el:c,ck:ck};
     g.appendChild(c);
   });
+  wishEls=nc;
   L.appendChild(g);
+  paintSel();
 }
 function setFilter(open){$("fsel").classList.toggle("open",open);$("fBtn").setAttribute("aria-expanded",open?"true":"false")}
 $("fBtn").onclick=function(){setFilter(!$("fsel").classList.contains("open"))};
@@ -1372,26 +1388,33 @@ document.addEventListener("pointerdown",function(ev){if($("fsel").classList.cont
 document.addEventListener("keydown",function(ev){if(ev.key==="Escape")setFilter(false)});
 var selMode=false,sel={},wlpT=0,wlpX=0,wlpY=0,wlpFired=false;
 function selCount(){return Object.keys(sel).length}
+var wishEls={};
+function paintSel(){
+  Object.keys(wishEls).forEach(function(k){var o=wishEls[k],on=!!sel[k];o.el.classList.toggle("sel",on);o.ck.classList.toggle("on",on)});
+}
 function updateSelUI(){
+  var was=!$("selbar").hidden;
+  $("wishList").classList.toggle("selmode",selMode);
   $("selbar").hidden=!selMode;$("fsel").hidden=selMode;
   $("selN").textContent="Выбрано: "+selCount();$("selDel").disabled=!selCount();
+  if(was!==selMode){var el=selMode?$("selbar"):$("fsel");el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop")}
   applyFab();
 }
 function enterSel(id){
   if(viewAs||selMode)return;
   selMode=true;sel={};sel[id]=1;
   try{tg.HapticFeedback.impactOccurred("medium")}catch(e){}
-  updateSelUI();renderWish();
+  updateSelUI();paintSel();
 }
 function exitSel(){
   if(!selMode)return;
-  selMode=false;sel={};updateSelUI();renderWish();
+  selMode=false;sel={};updateSelUI();paintSel();
 }
 function toggleSel(id){
   if(sel[id])delete sel[id];else sel[id]=1;
   try{tg.HapticFeedback.impactOccurred("light")}catch(e){}
   if(!selCount()){exitSel();return}
-  updateSelUI();renderWish();
+  updateSelUI();paintSel();
 }
 function plWish(n){var a=n%10,b=n%100;return a===1&&b!==11?"хотелку":(a>=2&&a<=4&&(b<12||b>14))?"хотелки":"хотелок"}
 $("selX").onclick=exitSel;
@@ -1488,7 +1511,7 @@ $("wOk").onclick=function(){
 };
 $("wDel").onclick=function(){if(ready&&wishEdit)openDel(wishEdit,"wish_remove","Удалить хотелку?")};
 $("fab").onclick=function(){if(viewAs){showErr("Режим просмотра: действия отключены");return}openWish(null)};
-function applyFab(){$("fab").hidden=view!=="wish"||selMode}
+function applyFab(){$("fab").hidden=view!=="wish";$("fab").classList.toggle("gone",!!selMode)}
 
 var view="tasks",swapTm=0;
 function viewEl(v){return $(v==="tasks"?"vTasks":"vWish")}
@@ -1535,7 +1558,7 @@ function render(){
   if(kt!==keys.t){keys.t=kt;renderTiles()}
   var kl=JSON.stringify([role,tasks]);
   if(kl!==keys.l){keys.l=kl;renderList()}
-  var kw=JSON.stringify([role,wishes,wf,gift&&gift.url,selMode,Object.keys(sel)]);
+  var kw=JSON.stringify([role,wishes,wf,gift&&gift.url]);
   applyGift();
   if(kw!==keys.w){keys.w=kw;renderWish()}
   applyFab();
@@ -1590,7 +1613,7 @@ function renderHints(){
   var v2=$("prod").value.trim().toLowerCase(),have={},keep=P.scrollTop;
   items.forEach(function(n){have[n.toLowerCase()]=1});
   var list=(sug.product||[]).filter(function(s){var l=s.toLowerCase();return !have[l]&&(!v2||l.indexOf(v2)!==-1)}).slice(0,40);
-  sugCount=list.length;
+  sugCount=list.length;P.classList.toggle("one",list.length<2);
   if(!list.length||!sugOpen)sugEdit=false;
   G.hidden=!list.length;
   P.classList.toggle("edit",sugEdit);
