@@ -68,6 +68,9 @@ html{-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased;background
 body{margin:0;background:var(--md-surface);color:var(--md-on-surface);font-family:var(--font);display:flex;justify-content:center;min-height:100vh;-webkit-touch-callout:none}
 main{width:100%;max-width:440px;padding:max(24px,env(safe-area-inset-top)) 16px calc(100px + env(safe-area-inset-bottom))}
 .theming,.theming *,.theming *::before,.theming *::after{transition:none!important}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-old(root){z-index:1}
+::view-transition-new(root){z-index:2}
 button{font-family:inherit}
 .btn,.title,.pick,.day,.chip-q,.wi,.mb,.starb,.irow,.it,.seg button{-webkit-user-select:none;user-select:none}
 
@@ -242,7 +245,7 @@ button.tile:focus-visible{outline:3px solid var(--md-primary);outline-offset:-3p
 .prog{display:flex;align-items:center;gap:10px;margin:0 4px 6px;font-size:13px;line-height:18px;letter-spacing:.2px;color:var(--md-on-surface-variant)}
 .track{flex:1;height:6px;border-radius:3px;background:var(--md-surface-container-highest);overflow:hidden}
 .fill{height:100%;border-radius:3px;background:var(--md-accent);transition:width .3s var(--emphasized)}
-.ptog{all:unset;box-sizing:border-box;position:relative;overflow:hidden;flex:none;display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 8px 0 12px;border-radius:999px;background:var(--md-surface-container-highest);color:var(--md-on-surface-variant);font:500 13px/18px var(--font);letter-spacing:.1px;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.ptog{all:unset;box-sizing:border-box;position:relative;overflow:hidden;flex:none;display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 14px;border-radius:999px;background:var(--md-surface-container-highest);color:var(--md-on-surface-variant);font:500 13px/18px var(--font);letter-spacing:.1px;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 .ptog .chev{width:var(--ic-m);height:var(--ic-m);fill:none;stroke:currentColor;stroke-width:var(--ic-w);stroke-linecap:round;stroke-linejoin:round;transition:transform .2s var(--emphasized)}
 .ptog.closed .chev{transform:rotate(-90deg)}
 .shop .track{margin:2px 2px 6px}
@@ -627,7 +630,7 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
 </div>
 
 <script>
-var APP_VERSION="1.9.3";
+var APP_VERSION="1.9.4";
 var wishes=[],gift=null,giftKey="",wf="all",cropBack=false;
 try{var _wf=localStorage.getItem("wf");if(_wf==="mine"||_wf==="all"||_wf==="other")wf=_wf}catch(e){}
 var tg=Telegram.WebApp;tg.ready();tg.expand();
@@ -702,23 +705,24 @@ function applyTheme(t){
   try{tg.setHeaderColor(c);tg.setBackgroundColor(c)}catch(e){}
 }
 applyTheme(root.getAttribute("data-theme")||"dark");
-var want=root.getAttribute("data-theme"),pending=0,tm=0;
+var want=root.getAttribute("data-theme"),vtN=0;
 function flip(t){return t==="light"?"dark":"light"}
 $("theme").addEventListener("click",function(){
   want=flip(want);
   try{localStorage.setItem("theme",want)}catch(e){}
-  if(reduce){applyTheme(want);return}
-  pending++;clearTimeout(tm);root.classList.add("theming");
+  if(reduce||!document.startViewTransition){applyTheme(want);return}
   var r=this.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
-  var R=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))*1.2;
-  var B=256,S=2*R/B,o=document.createElement("div");
-  o.style.cssText="position:fixed;left:"+(x-B/2)+"px;top:"+(y-B/2)+"px;width:"+B+"px;height:"+B+"px;background:radial-gradient(circle closest-side,#fff 0,#fff 91%,rgba(255,255,255,0) 100%);mix-blend-mode:difference;pointer-events:none;z-index:99;will-change:transform;transform:scale(0)";
-  document.body.appendChild(o);
-  var done=function(){
-    applyTheme(flip(root.getAttribute("data-theme")));o.remove();
-    if(--pending===0)tm=setTimeout(function(){root.classList.remove("theming")},60);
-  };
-  o.animate({transform:["scale(0)","scale("+S+")"]},{duration:750,easing:"cubic-bezier(.45,.05,.2,1)",fill:"forwards"}).finished.then(done,done);
+  var R=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))*1.05;
+  var n=++vtN;
+  root.classList.add("theming");
+  var tr;
+  try{tr=document.startViewTransition(function(){applyTheme(want)})}catch(e){applyTheme(want);root.classList.remove("theming");return}
+  var fin=function(){if(n===vtN)root.classList.remove("theming")};
+  tr.finished.then(fin,fin);
+  tr.ready.then(function(){
+    root.animate({clipPath:["circle(0px at "+x+"px "+y+"px)","circle("+R+"px at "+x+"px "+y+"px)"]},
+      {duration:650,easing:"cubic-bezier(.45,.05,.2,1)",pseudoElement:"::view-transition-new(root)"});
+  },function(){});
 });
 
 /* ---------- ripple и появление ---------- */
@@ -1099,7 +1103,6 @@ function shopBlock(t){
   var pr=mk("button","ptog state"+(closed?" closed":""));pr.type="button";
   pr.setAttribute("aria-expanded",closed?"false":"true");
   pr.appendChild(mk("span",null,got+" из "+t.items.length));
-  pr.insertAdjacentHTML("beforeend",'<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 9.5 5.5 5.5 5.5-5.5"/></svg>');
   pr.onclick=function(){
     var c=!box.classList.contains("closed");
     box.classList.toggle("closed",c);pr.classList.toggle("closed",c);shopClosed[t.id]=c;
@@ -1386,6 +1389,7 @@ function setView(v){
     old.hidden=true;
     nw.hidden=false;scrollTo({top:0});
     var tt=v==="wish"?"Виш-лист":"Задачи";
+    $("ver").hidden=v==="wish";
     $("theme").textContent=tt;$("theme").setAttribute("aria-label",tt+": сменить тему");
     applyFab();
     if(!reduce)nw.classList.add(fwd?"v-in-r":"v-in-l");
