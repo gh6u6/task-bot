@@ -373,7 +373,12 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
 .fsel.open .fmenu{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .15s var(--standard),transform .2s var(--emphasized),visibility 0s}
 .fopt{all:unset;box-sizing:border-box;position:relative;overflow:hidden;display:flex;align-items:center;height:40px;padding:0 14px;border-radius:12px;cursor:pointer;touch-action:manipulation;font:500 14px/20px var(--font);letter-spacing:.1px;color:var(--md-on-surface);-webkit-user-select:none;user-select:none}
 .fopt.on{background:var(--md-accent);color:var(--md-on-accent)}
-#shWish,#shCrop{overflow-y:auto;overscroll-behavior:contain}
+#shWish,#shCrop,#shNote{overflow-y:auto;overscroll-behavior:contain}
+.nc{display:flex;flex-direction:column;gap:2px;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.nc .t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nc .ntx{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:20px;letter-spacing:.1px;color:var(--md-on-surface-variant);word-break:break-word;white-space:pre-line}
+.nc .d{margin-top:4px;font-size:12px;line-height:16px;color:var(--md-on-surface-subtle)}
+#nText{min-height:140px}
 .gem{object-fit:contain;display:block;pointer-events:none}
 .navb .gem{width:var(--ic-l);height:var(--ic-l)}
 .wimg .gem{width:44px;height:44px}
@@ -554,6 +559,9 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
 
   <div id="list"></div>
   </div>
+  <div id="vNotes" hidden>
+    <div id="noteList"></div>
+  </div>
   <div id="vWish" hidden>
     <div class="selbar" id="selbar" hidden>
       <button class="ibtn state" id="selX" type="button" aria-label="Отменить выбор"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
@@ -572,6 +580,7 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
 
 <nav class="nav" id="nav" hidden aria-label="Разделы">
   <button class="navb state on" data-v="tasks" type="button" aria-label="Задачи"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5"/><path d="m8.5 12.3 2.5 2.5 4.5-5"/></svg></button>
+  <button class="navb state" data-v="notes" type="button" aria-label="Заметки"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></button>
   <button class="navb state" data-v="wish" type="button" aria-label="Виш-лист"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(12 12.4) scale(.84) translate(-12 -12.4)"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></g></svg></button>
 </nav>
 <button class="fab state" id="fab" type="button" hidden aria-label="Новая хотелка"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -658,6 +667,22 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
   </div>
 </div>
 
+<!-- заметка -->
+<div class="sheet" id="shNote" role="dialog" aria-modal="true" aria-labelledby="nH" aria-hidden="true">
+  <div class="grab"></div>
+  <div class="whead">
+    <h2 id="nH">Новая заметка</h2>
+    <button class="ibtn state" id="nDel" type="button" aria-label="Удалить заметку" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>
+  </div>
+  <div class="field slim"><input id="nTitle" placeholder=" " maxlength="120" autocomplete="off" autocapitalize="sentences"><label for="nTitle">Заголовок</label></div>
+  <div class="field area"><textarea id="nText" placeholder=" " maxlength="5000" rows="4" autocapitalize="sentences"></textarea><label for="nText">Заметка</label></div>
+  <div class="warn" id="nHint"></div>
+  <div class="wact">
+    <button class="btn tonal full state" data-close type="button">Отмена</button>
+    <button class="btn filled full state" id="nOk" type="button" disabled>Добавить</button>
+  </div>
+</div>
+
 <!-- обрезка -->
 <div class="sheet" id="shCrop" role="dialog" aria-modal="true" aria-labelledby="cropH" aria-hidden="true">
   <div class="grab"></div>
@@ -706,8 +731,8 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
 </div>
 
 <script>
-var APP_VERSION="1.10.0";
-var wishes=[],gift=null,giftKey="",wf="all",cropBack=false;
+var APP_VERSION="1.11.0";
+var wishes=[],notes=[],gift=null,giftKey="",wf="all",cropBack=false;
 try{var _wf=localStorage.getItem("wf");if(_wf==="mine"||_wf==="all"||_wf==="other")wf=_wf}catch(e){}
 var tg=Telegram.WebApp;tg.ready();tg.expand();
 try{tg.disableVerticalSwipes()}catch(e){}
@@ -1033,7 +1058,7 @@ function call(input,quiet){
     pend=null;apply(x.d);render();return x.d
   }).catch(function(){showErr("Нет связи с сервером");return null})}
 function apply(d){
-  role=d.role;viewAs=!!d.preview;tasks=d.tasks;wishes=d.wishes||[];gift=d.gift||null;rating=d.rating;rhist=d.history||[];moodv=d.mood;
+  role=d.role;viewAs=!!d.preview;tasks=d.tasks;wishes=d.wishes||[];notes=d.notes||[];gift=d.gift||null;rating=d.rating;rhist=d.history||[];moodv=d.mood;
   if(d.suggest)sug=d.suggest}
 
 function act(txt,cls,fn){
@@ -1619,24 +1644,75 @@ $("wOk").onclick=function(){
   call(inp).then(function(d){b.textContent=lab;if(d)closeSheet();syncWish()});
 };
 $("wDel").onclick=function(){if(ready&&wishEdit)openDel(wishEdit,"wish_remove","Удалить хотелку?")};
-$("fab").onclick=function(){if(viewAs){showErr("Режим просмотра: действия отключены");return}openWish(null)};
-function applyFab(){$("fab").hidden=view!=="wish";$("fab").classList.toggle("gone",!!selMode)}
+/* ---------- заметки ---------- */
+var noteEdit=null;
+function noteDate(ts){
+  var d=new Date(ts*1000),o={day:"numeric",month:"short"};
+  if(d.getFullYear()!==new Date().getFullYear())o.year="numeric";
+  return d.toLocaleDateString("ru-RU",o)}
+function renderNotes(){
+  var L=$("noteList");L.textContent="";
+  if(!notes.length){L.appendChild(mk("div","empty",viewAs?"Заметки Леры личные, их не видно":"Пусто. Нажми +, чтобы добавить заметку"));return}
+  var g=mk("div","group");
+  notes.forEach(function(n){
+    var c=mk("div","card nc tap state");
+    if(n.title)c.appendChild(mk("div","t",n.title));
+    if(n.body)c.appendChild(mk("div","ntx",n.body));
+    c.appendChild(mk("div","d",noteDate(n.upd)));
+    c.onclick=function(){if(!viewAs)openNote(n)};
+    g.appendChild(c);
+  });
+  L.appendChild(g);
+}
+function nAuto(){var t=$("nText");t.style.height="auto";t.style.height=Math.max(140,Math.min(280,t.scrollHeight))+"px"}
+function syncNote(){$("nOk").disabled=!($("nTitle").value.trim()||$("nText").value.trim())}
+function openNote(n){
+  noteEdit=n||null;
+  $("nH").textContent=n?"Заметка":"Новая заметка";
+  $("nTitle").value=n?n.title:"";$("nText").value=n?n.body:"";
+  $("nOk").textContent=n?"Сохранить":"Добавить";
+  $("nDel").hidden=!n;$("nHint").textContent="";
+  syncNote();openSheet($("shNote"));nAuto();
+}
+$("nTitle").addEventListener("input",syncNote);
+$("nText").addEventListener("input",function(){syncNote();nAuto()});
+$("nOk").onclick=function(){
+  if(!ready)return;
+  var b=this,lab=b.textContent;b.disabled=true;b.textContent="Сохраняю…";
+  var inp={action:noteEdit?"note_edit":"note_add",title:$("nTitle").value.trim(),body:$("nText").value.trim()};
+  if(noteEdit)inp.id=noteEdit.id;
+  call(inp).then(function(d){b.textContent=lab;if(d)closeSheet();syncNote()});
+};
+$("nDel").onclick=function(){
+  if(!ready||!noteEdit)return;
+  var n=noteEdit,t=n.title||n.body.split("\n")[0].slice(0,60);
+  openDel({id:n.id,title:t},"note_remove","Удалить заметку?");
+};
+$("fab").onclick=function(){
+  if(viewAs){showErr("Режим просмотра: действия отключены");return}
+  if(view==="notes")openNote(null);else openWish(null)};
+function applyFab(){
+  var f=$("fab");
+  f.hidden=view==="tasks";
+  f.setAttribute("aria-label",view==="notes"?"Новая заметка":"Новая хотелка");
+  f.classList.toggle("gone",view==="wish"&&!!selMode)}
 
 var view="tasks",swapTm=0;
-function viewEl(v){return $(v==="tasks"?"vTasks":"vWish")}
+var VORDER=["tasks","notes","wish"],VIEWEL={tasks:"vTasks",notes:"vNotes",wish:"vWish"},VTITLE={tasks:"Задачи",notes:"Заметки",wish:"Виш-лист"};
+function viewEl(v){return $(VIEWEL[v])}
 function setView(v){
   if(v===view)return;
   hideTip();setFilter(false);if(selMode)exitSel();
-  var old=viewEl(view),nw=viewEl(v),fwd=v==="wish";
+  var old=viewEl(view),nw=viewEl(v),fwd=VORDER.indexOf(v)>VORDER.indexOf(view);
   view=v;
   [].forEach.call($("nav").children,function(b){b.classList.toggle("on",b.dataset.v===v)});
   clearTimeout(swapTm);
-  ["vTasks","vWish"].forEach(function(id){$(id).classList.remove("v-in-r","v-in-l","v-out-l","v-out-r")});
+  ["vTasks","vNotes","vWish"].forEach(function(id){$(id).classList.remove("v-in-r","v-in-l","v-out-l","v-out-r")});
   function show(){
     old.hidden=true;
     nw.hidden=false;$("scroll").scrollTo({top:0});
-    var tt=v==="wish"?"Виш-лист":"Задачи";
-    $("ver").hidden=v==="wish";
+    var tt=VTITLE[v];
+    $("ver").hidden=v!=="tasks";
     $("theme").textContent=tt;$("theme").setAttribute("aria-label",tt+": сменить тему");
     applyFab();
     if(!reduce)nw.classList.add(fwd?"v-in-r":"v-in-l");
@@ -1670,6 +1746,8 @@ function render(){
   var kw=JSON.stringify([role,wishes,wf,gift&&gift.url]);
   applyGift();
   if(kw!==keys.w){keys.w=kw;renderWish()}
+  var kn=JSON.stringify([role,viewAs,notes]);
+  if(kn!==keys.n){keys.n=kn;renderNotes()}
   applyFab();
   if(role==="her")renderHints();
   if(curSheet===$("shRating"))renderRating();

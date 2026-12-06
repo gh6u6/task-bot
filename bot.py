@@ -70,6 +70,13 @@ CREATE TABLE IF NOT EXISTS wishes(
     url TEXT,
     image TEXT,
     ts INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS notes(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    owner TEXT NOT NULL,
+    title TEXT NOT NULL DEFAULT '',
+    body TEXT NOT NULL DEFAULT '',
+    ts INTEGER NOT NULL,
+    upd INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS rating_adj(
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     delta INTEGER NOT NULL,
@@ -267,6 +274,16 @@ def all_wishes():
     ]
 
 
+def own_notes(role):
+    """Заметки личные: каждый видит только свои."""
+    return [
+        {"id": i, "title": t, "body": bd, "ts": ts, "upd": up}
+        for i, t, bd, ts, up in db.execute(
+            "SELECT id, title, body, ts, upd FROM notes WHERE owner=? ORDER BY upd DESC, id DESC", (role,)
+        )
+    ]
+
+
 def clean_url(raw):
     u = str(raw or "").strip()[:500]
     if not u:
@@ -325,6 +342,7 @@ def state(role, preview=False):
         "history": history(),
         "mood": mood_info(),
         "wishes": all_wishes(),
+        "notes": [] if view != role else own_notes(role),
         "gift": GIFT if GIFT["url"] else None,
     }
     if view == "her":
@@ -573,6 +591,28 @@ async def api(request):
                     (title, url or None, image, desc or None, body.get("id")),
                 )
                 db.commit()
+
+    elif action in ("note_add", "note_edit", "note_remove"):
+        if preview:
+            return fail("Режим просмотра: действия отключены", 403)
+        title = " ".join(str(body.get("title", "")).split())[:120]
+        text = str(body.get("body", "")).strip()[:5000]
+        if action == "note_add":
+            if not title and not text:
+                return fail("Пустая заметка")
+            db.execute("INSERT INTO notes(owner, title, body, ts, upd) VALUES(?, ?, ?, ?, ?)", (role, title, text, now, now))
+            db.commit()
+        else:
+            n = db.execute("SELECT owner FROM notes WHERE id=?", (body.get("id"),)).fetchone()
+            if not n or n[0] != role:
+                return fail("Заметка не найдена", 404)
+            if action == "note_remove":
+                db.execute("DELETE FROM notes WHERE id=?", (body.get("id"),))
+            else:
+                if not title and not text:
+                    return fail("Пустая заметка")
+                db.execute("UPDATE notes SET title=?, body=?, upd=? WHERE id=?", (title, text, now, body.get("id")))
+            db.commit()
 
     elif action == "mood":
         if role != "her":
