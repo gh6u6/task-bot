@@ -6,6 +6,7 @@ import html
 import json
 import os
 import re
+import secrets
 import sqlite3
 import time
 import uuid
@@ -87,6 +88,11 @@ CREATE TABLE IF NOT EXISTS notes(
     body TEXT NOT NULL DEFAULT '',
     ts INTEGER NOT NULL,
     upd INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS sessions(
+    token TEXT PRIMARY KEY,
+    tg_id INTEGER NOT NULL,
+    ts INTEGER NOT NULL,
+    last INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS rating_adj(
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     delta INTEGER NOT NULL,
@@ -190,6 +196,54 @@ def verify(init_data):
         return json.loads(pairs["user"])["id"]
     except Exception:
         return None
+
+
+# ---------- вход на сайте по коду ----------
+SESSION_TTL = 90 * 86400  # сессия живёт 90 дней с последнего захода
+CODE_TTL = 300  # код действует 5 минут и подходит один раз
+LOGIN_CODES = {}  # код -> (tg_id, срок)
+LOGIN_FAILS = {}  # ip -> моменты неудачных попыток
+
+
+def issue_code(uid):
+    """Код для входа на сайте. Пока прежний код жив, отдаём его же."""
+    now = time.time()
+    for c in [c for c, (_, exp) in LOGIN_CODES.items() if exp < now]:
+        del LOGIN_CODES[c]
+    for c, (u, exp) in LOGIN_CODES.items():
+        if u == uid:
+            return c, int(exp - now)
+    while True:
+        c = f"{secrets.randbelow(10**6):06d}"
+        if c not in LOGIN_CODES:
+            break
+    LOGIN_CODES[c] = (uid, now + CODE_TTL)
+    return c, CODE_TTL
+
+
+def session_uid(token):
+    if not isinstance(token, str) or not TOKEN_RE.match(token):
+        return None
+    row = db.execute("SELECT tg_id, last FROM sessions WHERE token=?", (token,)).fetchone()
+    if not row:
+        return None
+    now = int(time.time())
+    if now - row[1] > SESSION_TTL:
+        db.execute("DELETE FROM sessions WHERE token=?", (token,))
+        db.commit()
+        return None
+    if now - row[1] > 3600:
+        db.execute("UPDATE sessions SET last=? WHERE token=?", (now, token))
+        db.commit()
+    return row[0]
+
+
+def auth(request):
+    """Пользователь из Telegram (подпись Mini App) или с сайта (сессия после входа по коду)."""
+    uid = verify(request.headers.get("X-Init-Data", ""))
+    if uid is None:
+        uid = session_uid(request.headers.get("X-Session", ""))
+    return uid
 
 
 def user_of(role):
@@ -303,13 +357,13 @@ def clean_note_items(raw):
     for x in raw:
         ct = 0
         if isinstance(x, dict):
-            t, c = x.get("t", ""), bool(x.get("c"))
+            t, c = x.get("t"), bool(x.get("c"))
             v = x.get("ct")
             if c and isinstance(v, int) and not isinstance(v, bool) and v > 0:
                 ct = v
         else:
             t, c = x, False
-        t = " ".join(str(t).split())[:200]
+        t = " ".join(t.split())[:200] if isinstance(t, str) else ""
         if t:
             out.append({"t": t, "c": c, "ct": ct})
         if len(out) >= 100:
@@ -330,7 +384,8 @@ def clean_blocks(raw):
             if its:
                 out.append({"type": "list", "items": its})
         else:
-            t = str(x.get("t", "")).strip()[:5000]
+            t = x.get("t")
+            t = t.strip()[:5000] if isinstance(t, str) else ""
             if t:
                 out.append({"type": "text", "t": t})
         if len(out) >= 30:
@@ -446,6 +501,44 @@ async def ask_mood():
 
 
 # ---------- web ----------
+async def login(request):
+    """Вход на сайте: код из бота -> сессия. Неверные попытки ограничены."""
+    now = time.time()
+    ip = request.headers.get("X-Forwarded-For", "").split(",")[0].strip() or request.remote or "?"
+    if len(LOGIN_FAILS) > 2000:
+        LOGIN_FAILS.clear()
+    mine = [t for t in LOGIN_FAILS.get(ip, []) if now - t < 600]
+    total = [t for t in LOGIN_FAILS.get("*", []) if now - t < 600]
+    if len(mine) >= 5 or len(total) >= 40:
+        return fail("Слишком много попыток, подожди несколько минут", 429)
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    code = str(body.get("code", "")).strip().replace(" ", "") if isinstance(body, dict) else ""
+    hit = LOGIN_CODES.get(code) if re.fullmatch(r"\d{6}", code) else None
+    if not hit or hit[1] < now:
+        LOGIN_FAILS[ip] = mine + [now]
+        LOGIN_FAILS["*"] = total + [now]
+        return fail("Неверный или просроченный код", 400)
+    del LOGIN_CODES[code]
+    uid = hit[0]
+    role = role_of(uid)
+    if role is None:
+        return fail("Сначала отправь боту /me или /her", 403, "NO_ROLE")
+    token = secrets.token_hex(16)
+    t = int(now)
+    db.execute("INSERT INTO sessions(token, tg_id, ts, last) VALUES(?, ?, ?, ?)", (token, uid, t, t))
+    db.execute(
+        "DELETE FROM sessions WHERE tg_id=? AND token NOT IN "
+        "(SELECT token FROM sessions WHERE tg_id=? ORDER BY last DESC LIMIT 5)",
+        (uid, uid),
+    )
+    db.commit()
+    await notify(role, "Выполнен вход на сайте")
+    return web.json_response({"token": token, "role": role})
+
+
 async def index(request):
     return web.FileResponse(os.path.join(BASE, "index.html"))
 
@@ -485,9 +578,9 @@ async def load_gift():
 
 
 async def api(request):
-    uid = verify(request.headers.get("X-Init-Data", ""))
+    uid = auth(request)
     if uid is None:
-        return fail("Открой приложение из Telegram", 401)
+        return fail("Войди по коду или открой приложение из Telegram", 401, "NO_AUTH")
     row = db.execute("SELECT role, preview FROM users WHERE tg_id=?", (uid,)).fetchone()
     if not row:
         return fail("Сначала отправь боту /me или /her", 403, "NO_ROLE")
@@ -495,6 +588,8 @@ async def api(request):
     try:
         body = await request.json()
     except Exception:
+        body = {}
+    if not isinstance(body, dict):
         body = {}
     action = body.get("action")
     now = int(time.time())
@@ -686,7 +781,8 @@ async def api(request):
     elif action in ("note_add", "note_edit", "note_remove", "note_done", "note_toggle"):
         if preview:
             return fail("Режим просмотра: действия отключены", 403)
-        title = " ".join(str(body.get("title", "")).split())[:120]
+        title = body.get("title")
+        title = " ".join(title.split())[:120] if isinstance(title, str) else ""
         blocks = clean_blocks(body.get("blocks"))
         text = json.dumps(blocks, ensure_ascii=False)
         if action == "note_add":
@@ -799,11 +895,14 @@ def role_of(uid):
 
 
 def kb_for(role):
-    """Кнопки под полем ввода: у Тёмы «Как она», «Просмотр», «Очистить», у Леры «Очистить»."""
+    """Кнопки под полем ввода: у Тёмы «Как она», «Просмотр», «Код для входа», «Очистить»; у Леры «Код для входа», «Очистить»."""
     if role == "me":
-        rows = [[KeyboardButton(text="Как она"), KeyboardButton(text="Просмотр")], [KeyboardButton(text="Очистить")]]
+        rows = [
+            [KeyboardButton(text="Как она"), KeyboardButton(text="Просмотр")],
+            [KeyboardButton(text="Код для входа"), KeyboardButton(text="Очистить")],
+        ]
     elif role == "her":
-        rows = [[KeyboardButton(text="Очистить")]]
+        rows = [[KeyboardButton(text="Код для входа"), KeyboardButton(text="Очистить")]]
     else:
         return None
     return ReplyKeyboardMarkup(keyboard=rows, resize_keyboard=True, is_persistent=True)
@@ -853,6 +952,18 @@ async def set_role(m: Message):
     db.commit()
     await set_menu(m.chat.id)
     await m.answer("Готово: ты исполнитель" if role == "me" else "Готово: ты ставишь задачи", reply_markup=kb_for(role))
+
+
+@dp.message(Command("code"))
+@dp.message(F.text == "Код для входа")
+async def login_code(m: Message):
+    """Одноразовый код, чтобы войти в приложение на сайте, не из Telegram."""
+    uid = m.from_user.id
+    if role_of(uid) is None:
+        await m.answer("Сначала отправь /me или /her")
+        return
+    code, ttl = issue_code(uid)
+    await m.answer(f"Код для входа на сайте: <code>{code}</code>\nДействует {(ttl + 59) // 60} мин, подходит один раз.")
 
 
 @dp.message(Command("how"))
@@ -930,6 +1041,7 @@ async def main():
     app = web.Application(client_max_size=4 * 1024 * 1024)
     app.router.add_get("/", index)
     app.router.add_post("/api", api)
+    app.router.add_post("/login", login)
     app.router.add_get("/wimg/{name}", wimg)
     app.router.add_get("/emoji/{name}", emoji_file)
     runner = web.AppRunner(app)
