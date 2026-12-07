@@ -562,6 +562,7 @@ button:focus,button:focus-visible,.state:focus-visible,.dl:focus-visible,.title:
 .tip{position:fixed;z-index:60;max-width:calc(100vw - 24px);padding:10px 14px;border-radius:12px;background:var(--md-accent);color:var(--md-on-accent);font:500 13px/18px var(--font);letter-spacing:.2px;box-shadow:0 6px 20px rgba(0,0,0,.35);opacity:0;transform:translateY(-4px);pointer-events:none;transition:opacity .2s var(--standard),transform .2s var(--emphasized)}
 .tip.on{opacity:1;transform:none}
 .ver{margin:36px 0 0;text-align:center;font-size:12px;line-height:16px;letter-spacing:.4px;color:var(--md-on-surface-subtle);-webkit-user-select:none;user-select:none}
+.ver{cursor:pointer;touch-action:manipulation;padding:8px 0}
 .delname{word-break:break-word}
 @media (max-width:359px){.row{gap:10px}.title{font-size:30px}}
 @media (max-height:640px){.wheel{height:176px;padding:66px 0}.wheels .band{top:66px}}
@@ -622,7 +623,7 @@ body.ed-typing .nav,body.ed-typing .fab{opacity:0;visibility:hidden;pointer-even
 <div id="scroll">
 <main>
   <div class="brand in" style="--i:0">
-    <div class="tw"><button class="title" id="theme" type="button" aria-label="Задачи: сменить тему">Задачи</button><span class="beta" id="beta" hidden>beta</span></div>
+    <div class="tw"><button class="title" id="theme" type="button" aria-label="Задачи: сменить тему">Задачи</button></div>
     <span class="who" id="who"></span>
   </div>
   <p class="sub in" id="sub" style="--i:1"></p>
@@ -905,7 +906,7 @@ body.ed-typing .nav,body.ed-typing .fab{opacity:0;visibility:hidden;pointer-even
 </div>
 
 <script>
-var APP_VERSION="1.18.0";
+var APP_VERSION="1.18.2";
 var wishes=[],notes=[],recipes=[],gift=null,giftKey="",wf="all",cropBack=false,recBack=false,delBackRec=false;
 try{var _wf=localStorage.getItem("wf");if(_wf==="mine"||_wf==="all"||_wf==="other")wf=_wf}catch(e){}
 var tg=(window.Telegram&&Telegram.WebApp)||{initData:"",ready:function(){},expand:function(){}};tg.ready();tg.expand();
@@ -1939,6 +1940,7 @@ $("rcOk").onclick=function(){
 
 /* ---------- заметки ---------- */
 var noteEdit=null,nBlocks=[],noteOpen={};
+function NCT(k,v){return k==="ct"?undefined:v}
 var nSelMode=false,nSel={},nlpT=0,nlpX=0,nlpY=0,nlpFired=false;
 function noteDate(ts){
   var d=new Date(ts*1000),o={day:"numeric",month:"short"};
@@ -1999,7 +2001,7 @@ function renderNotes(){
   if(!notes.length){L.appendChild(mk("div","empty",viewAs?"Заметки Леры личные, их не видно":"Тут пока ничего нет"));return}
   var g=mk("div","group");
   notes.forEach(function(n){
-    var c=mk("div","card nc tap state"+(n.todo&&n.done?" dim fin":""));c.dataset.id=n.id;
+    var c=mk("div","card nc tap"+(n.todo&&n.done?" dim fin":""));c.dataset.id=n.id;
     c.appendChild(mk("div","t",noteTitle(n)));
     var lists=[],tot=0,gt=0;
     n.blocks.forEach(function(bl,bi){
@@ -2024,7 +2026,7 @@ function renderNotes(){
         var bl=p[0],bi=p[1];
         sortedItems(bl.items).forEach(function(o){
           var it=o.it,i=o.i;
-          var r=mk("button","irow state"+(it.c?" got":""));r.type="button";r.dataset.k=n.id+"-"+bi+"-"+i;
+          var r=mk("button","irow"+(it.c?" got":""));r.type="button";r.dataset.k=n.id+"-"+bi+"-"+i;
           var cb=mk("span","cb");cb.innerHTML=svg(ICON.ok);
           var nm=mk("span","nm");richInto(nm,it.t);r.appendChild(cb);r.appendChild(nm);
           r.onclick=function(ev){
@@ -2032,7 +2034,10 @@ function renderNotes(){
             if(nlpFired){nlpFired=false;return}
             if(nSelMode){toggleNSel(n.id);return}
             if(viewAs)return;
-            call({action:"note_toggle",id:n.id,block:bi,idx:i,checked:!it.c})};
+            var nv=!it.c;it.c=nv;it.ct=nv?Date.now():0;
+            keys.n=JSON.stringify([role,viewAs,notes],NCT);
+            renderNotes();
+            call({action:"note_toggle",id:n.id,block:bi,idx:i,checked:nv},true)};
           sl.appendChild(r)})});
       c.appendChild(box)}
     var a=mk("div","act");
@@ -2454,7 +2459,7 @@ function setView(v){
     nw.hidden=false;$("scroll").scrollTo({top:0});
     var tt=VTITLE[v];
     $("ver").hidden=v!=="tasks";
-    $("theme").textContent=tt;$("theme").setAttribute("aria-label",tt+": сменить тему");$("beta").hidden=v!=="notes";
+    $("theme").textContent=tt;$("theme").setAttribute("aria-label",tt+": сменить тему");
     applyFab();edSync();
     if(!reduce)nw.classList.add(fwd?"v-in-r":"v-in-l");
   }
@@ -2550,7 +2555,7 @@ function render(){
   var kw=JSON.stringify([role,wishes,wf,gift&&gift.url]);
   applyGift();
   if(kw!==keys.w){keys.w=kw;renderWish()}
-  var kn=JSON.stringify([role,viewAs,notes]);
+  var kn=JSON.stringify([role,viewAs,notes],NCT);
   if(kn!==keys.n){keys.n=kn;renderNotes()}
   applyFab();
   if(role==="her")renderHints();
@@ -2763,6 +2768,7 @@ setInterval(tick,15000);
 
 document.addEventListener("visibilitychange",function(){if(!document.hidden)call({action:"list"},true)});
 $("ver").textContent="Версия "+APP_VERSION;
+$("ver").onclick=function(){this.textContent="Обновляю…";location.replace(location.pathname+"?v="+Date.now())};
 setMode("task");
 call({action:"list"});
 setInterval(function(){if(!document.hidden)call({action:"list"},true)},20000);
