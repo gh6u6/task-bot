@@ -115,6 +115,8 @@ for _name, _ddl in (
     ("rating", "INTEGER"),
     ("edited_at", "INTEGER"),
     ("descr", "TEXT"),
+    ("priority", "INTEGER NOT NULL DEFAULT 0"),
+    ("image", "TEXT"),
 ):
     if _name not in _have:
         db.execute(f"ALTER TABLE tasks ADD COLUMN {_name} {_ddl}")
@@ -150,6 +152,7 @@ EMOJI = {
     "rate": ("5994378914636500516", "📈"),
     "ask": ("5445140257760639304", "💬"),
     "wish": ("5805298713211447980", "🎁"),
+    "prio": ("", "❤️"),
 }
 
 MOODS = {
@@ -300,15 +303,22 @@ def clean_items(raw):
     return out
 
 
+# сколько десятых даёт оценка задачи: пятёрка перекрывает одну корректировку -0,1
+STAR_DELTA = {5: 1, 4: 0, 3: -1, 2: -2, 1: -3}
+
+
 def rating_info():
-    cnt, avg = db.execute("SELECT COUNT(*), AVG(stars) FROM ratings").fetchone()
+    """Рейтинг идёт от 5,0: оценки задач и корректировки Леры по очереди двигают его, границы 1,0 и 5,0."""
+    ev = [(ts, 0, i, STAR_DELTA.get(st, 0)) for i, st, ts in db.execute("SELECT id, stars, ts FROM ratings")]
+    ev += [(ts, 1, i, d) for i, d, ts in db.execute("SELECT id, delta, ts FROM rating_adj")]
+    cnt = db.execute("SELECT COUNT(*) FROM ratings").fetchone()[0]
     adj = db.execute("SELECT COALESCE(SUM(delta), 0) FROM rating_adj").fetchone()[0]
-    if not cnt and not adj:
-        value = None
-    else:
-        base = avg if cnt else 5.0
-        value = round(min(5.0, max(1.0, base + adj / 10)), 1)
-    return {"value": value, "count": cnt, "adj": adj}
+    if not ev:
+        return {"value": None, "count": cnt, "adj": adj}
+    v = 50
+    for _ts, _k, _i, d in sorted(ev):
+        v = min(50, max(10, v + d))
+    return {"value": round(v / 10, 1), "count": cnt, "adj": adj}
 
 
 def history():
@@ -391,6 +401,10 @@ def clean_blocks(raw):
             its = clean_note_items(x.get("items"))
             if its:
                 out.append({"type": "list", "items": its})
+        elif x.get("type") == "nlist":
+            its = clean_note_items(x.get("items"))
+            if its:
+                out.append({"type": "nlist", "style": "a" if x.get("style") == "a" else "d", "items": its})
         else:
             t = x.get("t")
             t = t.strip()[:5000] if isinstance(t, str) else ""
@@ -466,13 +480,14 @@ def drop_image(token):
 
 
 def all_tasks():
-    rows = db.execute("SELECT id, title, due, status, kind, rating, edited_at, descr FROM tasks ORDER BY due IS NULL, due").fetchall()
+    rows = db.execute("SELECT id, title, due, status, kind, rating, edited_at, descr, priority, image FROM tasks ORDER BY due IS NULL, due").fetchall()
+    conf = {tid: ts for tid, ts in db.execute("SELECT task_id, MAX(ts) FROM ratings GROUP BY task_id")}
     items = {}
     for i, tid, n, g in db.execute("SELECT id, task_id, name, got FROM task_items ORDER BY id"):
         items.setdefault(tid, []).append({"id": i, "name": n, "got": bool(g)})
     return [
-        {"id": i, "title": t, "due": d, "status": s, "kind": k, "rating": r, "edited_at": ea, "desc": ds or "", "items": items.get(i, [])}
-        for i, t, d, s, k, r, ea, ds in rows
+        {"id": i, "title": t, "due": d, "status": s, "kind": k, "rating": r, "edited_at": ea, "desc": ds or "", "priority": bool(pr), "conf_at": conf.get(i), "image": f"/wimg/{im}" if im and TOKEN_RE.match(im) else "", "items": items.get(i, [])}
+        for i, t, d, s, k, r, ea, ds, pr, im in rows
     ]
 
 
@@ -648,7 +663,7 @@ async def api(request):
         else:
             await notify("me", f"{e('new')} Новая задача: {q(title)}" + (f"\n{q(desc)}" if desc else ""))
 
-    elif action in ("done", "confirm", "redo", "remove", "toggle", "edit"):
+    elif action in ("done", "confirm", "redo", "undo", "prio", "remove", "toggle", "edit"):
         t = db.execute("SELECT id, title, status, kind FROM tasks WHERE id=?", (body.get("id"),)).fetchone()
         if not t:
             return fail("Задача не найдена", 404)
@@ -693,6 +708,23 @@ async def api(request):
             db.execute("UPDATE tasks SET status='open', reminded=0 WHERE id=?", (tid,))
             db.commit()
             await notify("me", f"{e('redo')} Лера не засчитала: {q(title)}")
+
+        elif action == "prio":
+            if role != "her" or status != "open":
+                return fail("Так нельзя", 403)
+            cur = db.execute("SELECT priority FROM tasks WHERE id=?", (tid,)).fetchone()[0]
+            new = 0 if cur else 1
+            db.execute("UPDATE tasks SET priority=? WHERE id=?", (new, tid))
+            db.commit()
+            if new:
+                await notify("me", f"{e('prio')} Лера отметила приоритетной: {q(title)}")
+
+        elif action == "undo":
+            if role != "me" or status != "done":
+                return fail("Так нельзя", 403)
+            db.execute("UPDATE tasks SET status='open', reminded=0 WHERE id=?", (tid,))
+            db.commit()
+            await notify("her", f"{e('redo')} Тёма вернул задачу в работу: {q(title)}")
 
         elif action == "edit":
             if role != "her":
@@ -750,9 +782,11 @@ async def api(request):
         else:  # remove
             if role != "her":
                 return fail("Удаляет только Лера", 403)
+            img = db.execute("SELECT image FROM tasks WHERE id=?", (tid,)).fetchone()[0]
             db.execute("DELETE FROM task_items WHERE task_id=?", (tid,))
             db.execute("DELETE FROM tasks WHERE id=?", (tid,))
             db.commit()
+            drop_image(img)
 
     elif action in ("wish_add", "wish_edit", "wish_remove"):
         title = " ".join(str(body.get("title", "")).split())[:120]
@@ -1073,6 +1107,72 @@ async def clear_chat(m: Message):
         await purge(m.chat.id, ids[i : i + 100])
     # это сообщение остаётся: на нём держатся кнопки под полем ввода
     await bot.send_message(m.chat.id, "Чат очищен", reply_markup=kb_for(role_of(m.from_user.id)))
+
+
+# ---------- штрихкод Ozon: картинка и текст от Ozon превращаются в задачу ----------
+OZON_PENDING = {}  # tg_id -> {"photo": file_id или None, "text": bool, "ts": время}
+OZON_WAIT = 180  # картинка и текст должны прийти друг за другом в течение 3 минут
+
+
+def is_ozon_text(text):
+    t = (text or "").lower()
+    return "штрихкод" in t and ("ozon" in t or "озон" in t)
+
+
+async def make_ozon_task(m, file_id):
+    token = uuid.uuid4().hex
+    try:
+        await bot.download(file_id, destination=os.path.join(IMG_DIR, token + ".jpg"))
+    except Exception as ex:
+        print("ozon download error:", ex)
+        await m.answer("Не получилось скачать картинку, отправь ещё раз")
+        return
+    due = int(time.time()) + 86400  # штрихкод действует один день
+    db.execute(
+        "INSERT INTO tasks(title, due, kind, descr, image) VALUES(?, ?, 'task', ?, ?)",
+        ("Забрать Ozon", due, "Штрихкод действует один день", token),
+    )
+    db.commit()
+    await m.answer(f"{e('new')} Создал задачу: забрать Ozon, срок {fmt_due(due)}")
+    me = user_of("me")
+    if me and me != m.from_user.id:
+        try:
+            await bot.send_photo(me, file_id, caption=f"{e('new')} Новая задача: забрать Ozon\nСрок: {fmt_due(due)}")
+        except Exception as ex:
+            print("notify error:", ex)
+
+
+@dp.message(F.photo)
+async def ozon_photo(m: Message):
+    uid = m.from_user.id
+    if role_of(uid) is None:
+        return
+    fid = m.photo[-1].file_id
+    if is_ozon_text(m.caption):
+        OZON_PENDING.pop(uid, None)
+        await make_ozon_task(m, fid)
+        return
+    now = time.time()
+    st = OZON_PENDING.get(uid)
+    if st and st["text"] and now - st["ts"] < OZON_WAIT:
+        OZON_PENDING.pop(uid, None)
+        await make_ozon_task(m, fid)
+        return
+    OZON_PENDING[uid] = {"photo": fid, "text": False, "ts": now}
+
+
+@dp.message(F.text)
+async def ozon_text(m: Message):
+    uid = m.from_user.id
+    if role_of(uid) is None or not is_ozon_text(m.text):
+        return
+    now = time.time()
+    st = OZON_PENDING.get(uid)
+    if st and st["photo"] and now - st["ts"] < OZON_WAIT:
+        OZON_PENDING.pop(uid, None)
+        await make_ozon_task(m, st["photo"])
+        return
+    OZON_PENDING[uid] = {"photo": None, "text": True, "ts": now}
 
 
 async def reminders():
