@@ -29,8 +29,10 @@ from aiogram.types import (
     WebAppInfo,
 )
 from aiohttp import web
+from dotenv import load_dotenv
 
 BASE = os.path.dirname(os.path.abspath(__file__))
+load_dotenv(os.path.join(BASE, ".env"))
 TOKEN = os.environ["BOT_TOKEN"]
 APP_URL = os.getenv("APP_URL", "").rstrip("/")
 PORT = int(os.getenv("PORT", "8080"))
