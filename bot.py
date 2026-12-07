@@ -118,7 +118,7 @@ for _name, _ddl in (("descr", "TEXT"), ("owner", "TEXT NOT NULL DEFAULT 'her'"))
     if _name not in _wh:
         db.execute(f"ALTER TABLE wishes ADD COLUMN {_name} {_ddl}")
 _nt = {r[1] for r in db.execute("PRAGMA table_info(notes)")}
-for _name, _ddl in (("kind", "TEXT NOT NULL DEFAULT 'text'"), ("done", "INTEGER NOT NULL DEFAULT 0"), ("done_ts", "INTEGER")):
+for _name, _ddl in (("kind", "TEXT NOT NULL DEFAULT 'text'"), ("done", "INTEGER NOT NULL DEFAULT 0"), ("done_ts", "INTEGER"), ("todo", "INTEGER NOT NULL DEFAULT 1")):
     if _name not in _nt:
         db.execute(f"ALTER TABLE notes ADD COLUMN {_name} {_ddl}")
 db.commit()
@@ -363,7 +363,7 @@ def clean_note_items(raw):
                 ct = v
         else:
             t, c = x, False
-        t = " ".join(t.split())[:200] if isinstance(t, str) else ""
+        t = " ".join(t.split())[:500] if isinstance(t, str) else ""
         if t:
             out.append({"t": t, "c": c, "ct": ct})
         if len(out) >= 100:
@@ -388,7 +388,7 @@ def clean_blocks(raw):
             t = t.strip()[:5000] if isinstance(t, str) else ""
             if t:
                 out.append({"type": "text", "t": t})
-        if len(out) >= 30:
+        if len(out) >= 60:
             break
     return out
 
@@ -410,13 +410,13 @@ def load_blocks(kind, bd):
 def own_notes(role):
     """Заметки личные: каждый видит только свои. Сделанные уходят вниз."""
     rows = db.execute(
-        "SELECT id, title, body, ts, upd, kind, done FROM notes WHERE owner=? "
+        "SELECT id, title, body, ts, upd, kind, done, todo FROM notes WHERE owner=? "
         "ORDER BY done, CASE WHEN done=1 THEN COALESCE(done_ts, upd) ELSE upd END DESC, id DESC",
         (role,),
     )
     return [
-        {"id": i, "title": t, "blocks": load_blocks(k, bd), "done": bool(dn), "ts": ts, "upd": up}
-        for i, t, bd, ts, up, k, dn in rows
+        {"id": i, "title": t, "blocks": load_blocks(k, bd), "done": bool(dn), "todo": bool(td), "ts": ts, "upd": up}
+        for i, t, bd, ts, up, k, dn, td in rows
     ]
 
 
@@ -543,6 +543,11 @@ async def index(request):
     return web.FileResponse(os.path.join(BASE, "index.html"))
 
 
+async def icon(request):
+    name = "icon-512.png" if request.path.endswith("512.png") else "icon.png"
+    return web.FileResponse(os.path.join(BASE, name))
+
+
 async def wimg(request):
     name = request.match_info["name"]
     path = os.path.join(IMG_DIR, name + ".jpg")
@@ -593,6 +598,7 @@ async def api(request):
         body = {}
     action = body.get("action")
     now = int(time.time())
+    new_note_id = None
 
     if action == "add":
         if role != "her":
@@ -785,13 +791,14 @@ async def api(request):
         title = " ".join(title.split())[:120] if isinstance(title, str) else ""
         blocks = clean_blocks(body.get("blocks"))
         text = json.dumps(blocks, ensure_ascii=False)
+        todo = 1 if body.get("todo") else 0
         if action == "note_add":
             if not title and not blocks:
                 return fail("Пустая заметка")
-            db.execute(
-                "INSERT INTO notes(owner, title, body, ts, upd, kind) VALUES(?, ?, ?, ?, ?, 'blocks')",
-                (role, title, text, now, now),
-            )
+            new_note_id = db.execute(
+                "INSERT INTO notes(owner, title, body, ts, upd, kind, todo) VALUES(?, ?, ?, ?, ?, 'blocks', ?)",
+                (role, title, text, now, now, todo),
+            ).lastrowid
             db.commit()
         else:
             n = db.execute("SELECT owner, kind, body FROM notes WHERE id=?", (body.get("id"),)).fetchone()
@@ -817,7 +824,7 @@ async def api(request):
             else:
                 if not title and not blocks:
                     return fail("Пустая заметка")
-                db.execute("UPDATE notes SET title=?, body=?, kind='blocks', upd=? WHERE id=?", (title, text, now, nid))
+                db.execute("UPDATE notes SET title=?, body=?, kind='blocks', upd=?, todo=? WHERE id=?", (title, text, now, todo, nid))
             db.commit()
 
     elif action == "mood":
@@ -882,7 +889,10 @@ async def api(request):
         if was and not preview:
             await notify("me", "Режим просмотра выключен")
 
-    return web.json_response(state(role, preview))
+    st = state(role, preview)
+    if new_note_id:
+        st["note_id"] = new_note_id
+    return web.json_response(st)
 
 
 # ---------- bot ----------
@@ -1040,6 +1050,8 @@ async def reminders():
 async def main():
     app = web.Application(client_max_size=4 * 1024 * 1024)
     app.router.add_get("/", index)
+    app.router.add_get("/icon.png", icon)
+    app.router.add_get("/icon-512.png", icon)
     app.router.add_post("/api", api)
     app.router.add_post("/login", login)
     app.router.add_get("/wimg/{name}", wimg)
