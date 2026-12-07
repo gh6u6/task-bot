@@ -93,6 +93,14 @@ CREATE TABLE IF NOT EXISTS sessions(
     tg_id INTEGER NOT NULL,
     ts INTEGER NOT NULL,
     last INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS recipes(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+    ts INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS recipe_items(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    recipe_id INTEGER NOT NULL,
+    name TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS rating_adj(
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     delta INTEGER NOT NULL,
@@ -468,6 +476,16 @@ def all_tasks():
     ]
 
 
+def all_recipes():
+    items = {}
+    for rid, n in db.execute("SELECT recipe_id, name FROM recipe_items ORDER BY id"):
+        items.setdefault(rid, []).append(n)
+    return [
+        {"id": i, "title": t, "items": items.get(i, [])}
+        for i, t in db.execute("SELECT id, title FROM recipes ORDER BY ts DESC, id DESC")
+    ]
+
+
 def state(role, preview=False):
     view = "her" if (preview and role == "me") else role
     st = {
@@ -483,6 +501,7 @@ def state(role, preview=False):
     }
     if view == "her":
         st["suggest"] = suggestions()
+        st["recipes"] = all_recipes()
     return st
 
 
@@ -783,6 +802,34 @@ async def api(request):
                     (title, url or None, image, desc or None, body.get("id")),
                 )
                 db.commit()
+
+    elif action in ("recipe_add", "recipe_edit", "recipe_remove"):
+        if role != "her":
+            return fail("Рецепты ведёт только Лера", 403)
+        if action == "recipe_remove":
+            rid = body.get("id")
+            db.execute("DELETE FROM recipe_items WHERE recipe_id=?", (rid,))
+            db.execute("DELETE FROM recipes WHERE id=?", (rid,))
+            db.commit()
+        else:
+            title = " ".join(str(body.get("title", "")).split())[:80]
+            items = clean_items(body.get("items"))
+            if not title:
+                return fail("Впиши название рецепта")
+            if not items:
+                return fail("Добавь хотя бы один продукт")
+            if action == "recipe_add":
+                rid = db.execute("INSERT INTO recipes(title, ts) VALUES(?, ?)", (title, now)).lastrowid
+            else:
+                rid = body.get("id")
+                if not db.execute("SELECT 1 FROM recipes WHERE id=?", (rid,)).fetchone():
+                    return fail("Рецепт не найден", 404)
+                db.execute("UPDATE recipes SET title=? WHERE id=?", (title, rid))
+                db.execute("DELETE FROM recipe_items WHERE recipe_id=?", (rid,))
+            db.executemany("INSERT INTO recipe_items(recipe_id, name) VALUES(?, ?)", [(rid, n) for n in items])
+            for n in items:
+                learn("product", n)
+            db.commit()
 
     elif action in ("note_add", "note_edit", "note_remove", "note_done", "note_toggle"):
         if preview:

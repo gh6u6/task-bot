@@ -608,6 +608,14 @@ body.ed-typing .edscroll{padding-bottom:24px}
 body.ed-typing .nav,body.ed-typing .fab{opacity:0;visibility:hidden;pointer-events:none}
 .nc .ntx b,.nc .nm b{font-weight:700}
 .nc .ntx i,.nc .nm i{font-style:italic}
+.nc .prow{cursor:pointer;-webkit-user-select:none;user-select:none}
+.field.slim .addbtn{top:6px}
+.reclist{display:flex;flex-direction:column;gap:8px;max-height:50vh;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;margin:0 0 12px}
+.reclist::-webkit-scrollbar{display:none}
+.reclist .wrow{margin-bottom:0}
+#shRecipe{overflow-y:auto;overscroll-behavior:contain}
+#rcItems{margin:0 0 12px}
+.recact{margin-bottom:4px}
 </style>
 </head>
 <body>
@@ -646,6 +654,10 @@ body.ed-typing .nav,body.ed-typing .fab{opacity:0;visibility:hidden;pointer-even
     </div>
 
     <div id="pShop" style="display:contents" hidden>
+      <div class="wact recact">
+        <button class="btn tonal full state" id="recUse" type="button">Из рецепта</button>
+        <button class="btn tonal full state" id="recSave" type="button" disabled>В рецепты</button>
+      </div>
       <div class="field has-add">
         <input id="prod" placeholder=" " maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="done">
         <label for="prod">Продукт</label>
@@ -816,6 +828,35 @@ body.ed-typing .nav,body.ed-typing .fab{opacity:0;visibility:hidden;pointer-even
   </div>
 </div>
 
+<!-- рецепты: список -->
+<div class="sheet" id="shRecipes" role="dialog" aria-modal="true" aria-labelledby="recH" aria-hidden="true">
+  <div class="grab"></div>
+  <h2 id="recH">Рецепты</h2>
+  <p class="shsub c">Нажми, чтобы подставить продукты. Зажми, чтобы удалить</p>
+  <div class="reclist" id="recList"></div>
+  <div class="sh-act"><button class="btn text full state" data-close type="button">Закрыть</button></div>
+</div>
+
+<!-- рецепт: создание и правка -->
+<div class="sheet" id="shRecipe" role="dialog" aria-modal="true" aria-labelledby="rcH" aria-hidden="true">
+  <div class="grab"></div>
+  <div class="whead">
+    <h2 id="rcH">Новый рецепт</h2>
+    <button class="ibtn state" id="rcDel" type="button" aria-label="Удалить рецепт" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>
+  </div>
+  <div class="field slim"><input id="rcTitle" placeholder=" " maxlength="80" autocomplete="off" autocapitalize="sentences"><label for="rcTitle">Название</label></div>
+  <div class="field slim has-add">
+    <input id="rcProd" placeholder=" " maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="done">
+    <label for="rcProd">Продукт</label>
+    <button class="addbtn" id="rcAdd" type="button" aria-label="Добавить продукт" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+  </div>
+  <div class="items" id="rcItems"></div>
+  <div class="wact">
+    <button class="btn tonal full state" data-close type="button">Отмена</button>
+    <button class="btn filled full state" id="rcOk" type="button" disabled>Сохранить</button>
+  </div>
+</div>
+
 <!-- обрезка -->
 <div class="sheet" id="shCrop" role="dialog" aria-modal="true" aria-labelledby="cropH" aria-hidden="true">
   <div class="grab"></div>
@@ -864,8 +905,8 @@ body.ed-typing .nav,body.ed-typing .fab{opacity:0;visibility:hidden;pointer-even
 </div>
 
 <script>
-var APP_VERSION="1.17.0";
-var wishes=[],notes=[],gift=null,giftKey="",wf="all",cropBack=false;
+var APP_VERSION="1.18.0";
+var wishes=[],notes=[],recipes=[],gift=null,giftKey="",wf="all",cropBack=false,recBack=false,delBackRec=false;
 try{var _wf=localStorage.getItem("wf");if(_wf==="mine"||_wf==="all"||_wf==="other")wf=_wf}catch(e){}
 var tg=(window.Telegram&&Telegram.WebApp)||{initData:"",ready:function(){},expand:function(){}};tg.ready();tg.expand();
 try{tg.disableVerticalSwipes()}catch(e){}
@@ -900,6 +941,7 @@ var ICON={
   pencil:'<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/>',
   trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',
   minus:'<path d="M5 12h14"/>',
+  bookmark:'<path d="M6.5 4h11a1 1 0 0 1 1 1v15.5L12 16.8l-6.5 3.7V5a1 1 0 0 1 1-1Z"/>',
   x:'<path d="m7 7 10 10M17 7 7 17"/>',
   gift:'<rect x="3.5" y="8" width="17" height="4" rx="1.5"/><path d="M5 12v6.5A2 2 0 0 0 7 20.5h10a2 2 0 0 0 2-2V12M12 8v12.5"/><path d="M12 8C10.6 4.6 6.9 4.2 6.6 6.2 6.4 7.6 8 8 12 8Zm0 0c1.4-3.4 5.1-3.8 5.4-1.8.2 1.4-1.4 1.8-5.4 1.8Z"/>'
 };
@@ -996,6 +1038,8 @@ function closeSheet(){
   try{tg.BackButton.offClick(dismiss);tg.BackButton.hide()}catch(e){}
   edTg();
   if(el.id==="shCrop"&&cropBack){cropBack=false;openSheet($("shWish"))}
+  if(el.id==="shRecipe"&&recBack){recBack=false;renderRecipes();openSheet($("shRecipes"))}
+  if(el.id==="shDel"&&delBackRec){delBackRec=false;renderRecipes();openSheet($("shRecipes"))}
 }
 function nudgeSheet(s){
   try{tg.HapticFeedback.notificationOccurred("warning")}catch(e){}
@@ -1229,7 +1273,8 @@ function call(input,quiet){
   }).catch(function(){showErr("Нет связи с сервером");return null})}
 function apply(d){
   role=d.role;viewAs=!!d.preview;tasks=d.tasks;wishes=d.wishes||[];notes=d.notes||[];gift=d.gift||null;rating=d.rating;rhist=d.history||[];moodv=d.mood;
-  if(d.suggest)sug=d.suggest}
+  if(d.suggest)sug=d.suggest;
+  if(d.recipes)recipes=d.recipes}
 
 function act(txt,cls,fn){
   var b=mk("button","btn state "+cls,txt);b.type="button";
@@ -1337,7 +1382,7 @@ function renderRating(){
   $("rsub").textContent=sub;
   $("rctl").hidden=role!=="her";
   var H=$("rhist");H.textContent="";
-  if(!rhist.length){H.appendChild(mk("div","empty sm","Пока пусто"));return}
+  if(!rhist.length){H.appendChild(mk("div","empty sm","Тут пока ничего нет"));return}
   rhist.forEach(function(h){
     var r=mk("div","hrow"),ic=mk("div","hic"),bd=mk("div","hb");
     var date=new Date(h.ts*1000).toLocaleDateString("ru-RU",{day:"numeric",month:"short"});
@@ -1401,12 +1446,12 @@ var delId=null,delAct="remove";
 var delMany=null,delManyAct="wish_remove";
 function openDelMany(ids,kind){
   var nt=kind==="notes";
-  delMany=ids.slice();delId=null;delManyAct=nt?"note_remove":"wish_remove";
+  delBackRec=false;delMany=ids.slice();delId=null;delManyAct=nt?"note_remove":"wish_remove";
   $("delH").textContent=nt?"Удалить заметки?":"Удалить хотелки?";
   $("delText").textContent=ids.length+" "+(nt?plNote(ids.length):plWish(ids.length));
   openSheet($("shDel"));
 }
-function openDel(t,a,h){delMany=null;delId=t.id;delAct=a||"remove";$("delH").textContent=h||"Удалить задачу?";$("delText").textContent=t.title;openSheet($("shDel"))}
+function openDel(t,a,h){delBackRec=(a==="recipe_remove");delMany=null;delId=t.id;delAct=a||"remove";$("delH").textContent=h||"Удалить задачу?";$("delText").textContent=t.title;openSheet($("shDel"))}
 $("delGo").onclick=function(){
   if(!ready||(delId==null&&!delMany))return;
   var b=this;b.disabled=true;
@@ -1525,6 +1570,7 @@ function card(t){
   var a=mk("div","act");
   if(sb)a.appendChild(sb.tog);
   if(role==="her"){
+    if(t.kind==="shopping")a.appendChild(iconAct("Сохранить в рецепты",ICON.bookmark,function(){openRecipe(null,t.items.map(function(i){return i.name}))}));
     a.appendChild(iconAct("Удалить",ICON.trash,function(){openDel(t)}));
     if(t.status==="open")a.appendChild(iconAct("Изменить",ICON.pencil,function(){startEdit(t)}));
     if(t.status==="done"){
@@ -1568,7 +1614,7 @@ function splitDays(its){
 
 function renderList(){
   var L=$("list");L.textContent="";
-  if(!tasks.length){L.appendChild(mk("div","empty",role==="me"?"Задач нет":"Пока пусто"));return}
+  if(!tasks.length){L.appendChild(mk("div","empty","Тут пока ничего нет"));return}
   var n=0;
   function put(el){
     if(first){el.classList.add("in");el.style.setProperty("--i",Math.min(4+n,12));n++}
@@ -1630,7 +1676,7 @@ function renderWish(){
   });
   var L=$("wishList");L.textContent="";
   var list=wishes.filter(function(w){return wf==="all"||(wf==="mine"?w.owner===role:w.owner!==role)});
-  if(!list.length){wishEls={};L.appendChild(mk("div","empty",wf==="other"?"Пока пусто":"Пусто. Нажми +, чтобы добавить хотелку"));return}
+  if(!list.length){wishEls={};L.appendChild(mk("div","empty","Тут пока ничего нет"));return}
   L.classList.toggle("selmode",selMode);
   var g=mk("div","group"),nc={};
   list.forEach(function(w){
@@ -1816,13 +1862,94 @@ $("wOk").onclick=function(){
   call(inp).then(function(d){b.textContent=lab;if(d)closeSheet();syncWish()});
 };
 $("wDel").onclick=function(){if(ready&&wishEdit)openDel(wishEdit,"wish_remove","Удалить хотелку?")};
+/* ---------- рецепты ---------- */
+var recEdit=null,recItems=[],rlpT=0,rlpX=0,rlpY=0,rlpFired=false;
+function plProd(n){var a=n%10,b=n%100;return a===1&&b!==11?"продукт":(a>=2&&a<=4&&(b<12||b>14))?"продукта":"продуктов"}
+function openRecipes(){renderRecipes();openSheet($("shRecipes"))}
+function renderRecipes(){
+  var L=$("recList");L.textContent="";
+  if(!recipes.length){L.appendChild(mk("div","empty sm","Тут пока ничего нет"));return}
+  recipes.forEach(function(r){
+    var row=mk("div","wrow"),p=mk("button","pick state"),ic=mk("span","ic"),tx=mk("span","tx");
+    p.type="button";ic.innerHTML=svg(ICON.cart);
+    tx.appendChild(mk("small",null,r.items.length+" "+plProd(r.items.length)));tx.appendChild(mk("b",null,r.title));
+    p.appendChild(ic);p.appendChild(tx);
+    p.onclick=function(){if(rlpFired){rlpFired=false;return}useRecipe(r)};
+    p.addEventListener("pointerdown",function(ev){
+      rlpFired=false;rlpX=ev.clientX;rlpY=ev.clientY;clearTimeout(rlpT);
+      rlpT=setTimeout(function(){
+        rlpFired=true;
+        try{tg.HapticFeedback.impactOccurred("medium")}catch(e){}
+        openDel({id:r.id,title:r.title},"recipe_remove","Удалить рецепт?")},450)});
+    ["pointerup","pointercancel","pointerleave"].forEach(function(n){p.addEventListener(n,function(){clearTimeout(rlpT)})});
+    p.addEventListener("pointermove",function(ev){if(Math.abs(ev.clientX-rlpX)>10||Math.abs(ev.clientY-rlpY)>10)clearTimeout(rlpT)});
+    p.addEventListener("contextmenu",function(ev){ev.preventDefault()});
+    var eb=mk("button","ibtn state");eb.type="button";eb.setAttribute("aria-label","Изменить рецепт");eb.innerHTML=svg(ICON.pencil);
+    eb.onclick=function(){recBack=true;openRecipe(r)};
+    row.appendChild(p);row.appendChild(eb);L.appendChild(row)})}
+function useRecipe(r){
+  r.items.forEach(function(n){
+    var k=n.toLowerCase(),dup=items.some(function(x){return x.toLowerCase()===k});
+    if(!dup&&items.length<50)items.push(n)});
+  renderItems();sync();renderHints();closeSheet();
+  setTimeout(keepFormVisible,380)}
+function renderRecItems(){
+  var I=$("rcItems");I.textContent="";
+  recItems.forEach(function(n,i){
+    var b=mk("button","it state");b.type="button";b.setAttribute("aria-label","Убрать: "+n);
+    b.appendChild(mk("span",null,n));
+    var x=document.createElementNS("http://www.w3.org/2000/svg","svg");x.setAttribute("viewBox","0 0 24 24");x.innerHTML=ICON.x;b.appendChild(x);
+    b.onclick=function(){recItems.splice(i,1);renderRecItems();syncRec()};
+    I.appendChild(b)})}
+function syncRec(){
+  $("rcOk").disabled=!$("rcTitle").value.trim()||!recItems.length;
+  $("rcAdd").disabled=!$("rcProd").value.trim()}
+function addRecItem(name){
+  name=name.replace(/\s+/g," ").trim().slice(0,60);
+  if(!name)return;
+  var k=name.toLowerCase();
+  if(!recItems.some(function(x){return x.toLowerCase()===k})&&recItems.length<50)recItems.push(name);
+  $("rcProd").value="";renderRecItems();syncRec()}
+function openRecipe(r,pre){
+  recEdit=r||null;recItems=r?r.items.slice():(pre||[]).slice();
+  $("rcH").textContent=r?"Изменить рецепт":"Новый рецепт";
+  $("rcTitle").value=r?r.title:"";$("rcProd").value="";
+  $("rcDel").hidden=!r;
+  renderRecItems();syncRec();openSheet($("shRecipe"))}
+$("recUse").onclick=openRecipes;
+$("recSave").onclick=function(){openRecipe(null,items)};
+$("rcTitle").addEventListener("input",syncRec);
+$("rcProd").addEventListener("input",syncRec);
+$("rcProd").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();addRecItem($("rcProd").value)}});
+$("rcAdd").onclick=function(){addRecItem($("rcProd").value);$("rcProd").focus()};
+$("rcDel").onclick=function(){
+  if(!ready||!recEdit)return;
+  recBack=false;openDel({id:recEdit.id,title:recEdit.title},"recipe_remove","Удалить рецепт?")};
+$("rcOk").onclick=function(){
+  if(!ready)return;
+  var pv=$("rcProd").value.trim();if(pv)addRecItem(pv);
+  var title=$("rcTitle").value.replace(/\s+/g," ").trim();
+  if(!title||!recItems.length)return;
+  var b=this;b.disabled=true;
+  var inp={action:recEdit?"recipe_edit":"recipe_add",title:title,items:recItems};
+  if(recEdit)inp.id=recEdit.id;
+  call(inp).then(function(d){
+    b.disabled=false;
+    if(d){closeSheet();toast("Рецепт сохранён")}else syncRec()})};
+
 /* ---------- заметки ---------- */
-var noteEdit=null,nBlocks=[];
+var noteEdit=null,nBlocks=[],noteOpen={};
 var nSelMode=false,nSel={},nlpT=0,nlpX=0,nlpY=0,nlpFired=false;
 function noteDate(ts){
   var d=new Date(ts*1000),o={day:"numeric",month:"short"};
   if(d.getFullYear()!==new Date().getFullYear())o.year="numeric";
   return d.toLocaleDateString("ru-RU",o)}
+function noteTitle(n){
+  if(n.title)return n.title;
+  for(var i=0;i<n.blocks.length;i++){
+    var b=n.blocks[i],s=b.type==="list"?(b.items[0]&&b.items[0].t):b.t;
+    if(s){s=richParse(s).map(function(p){return p.t}).join("").split("\n")[0].trim();if(s)return s}}
+  return "Без названия"}
 function sortedItems(items){
   var a=items.map(function(it,i){return {it:it,i:i}});
   var open=a.filter(function(x){return !x.it.c}),done=a.filter(function(x){return x.it.c});
@@ -1869,15 +1996,33 @@ function renderNotes(){
     if(!nSelCount()){nSelMode=false;updateNSelUI()}
   }
   L.textContent="";
-  if(!notes.length){L.appendChild(mk("div","empty",viewAs?"Заметки Леры личные, их не видно":"Пусто. Нажми +, чтобы добавить заметку"));return}
+  if(!notes.length){L.appendChild(mk("div","empty",viewAs?"Заметки Леры личные, их не видно":"Тут пока ничего нет"));return}
   var g=mk("div","group");
   notes.forEach(function(n){
     var c=mk("div","card nc tap state"+(n.todo&&n.done?" dim fin":""));c.dataset.id=n.id;
-    if(n.title)c.appendChild(mk("div","t",n.title));
+    c.appendChild(mk("div","t",noteTitle(n)));
+    var lists=[],tot=0,gt=0;
     n.blocks.forEach(function(bl,bi){
-      if(bl.type==="list"){
-        var box=mk("div","nli");
-        sortedItems(bl.items).slice(0,8).forEach(function(o){
+      if(bl.type==="list"){lists.push([bl,bi]);bl.items.forEach(function(it){tot++;if(it.c)gt++})}});
+    if(tot){
+      var cl=!noteOpen[n.id],box=mk("div","shop"+(cl?" closed":""));
+      var tr=mk("div","track"),fl=mk("div","fill"),prow=mk("div","prow"),sw=mk("div","sw"),sl=mk("div","sl");
+      fl.style.width=Math.round(gt/tot*100)+"%";tr.appendChild(fl);
+      var chv=mk("button","pchev state");chv.type="button";chv.setAttribute("aria-label","Развернуть список");
+      chv.setAttribute("aria-expanded",cl?"false":"true");
+      chv.innerHTML=svg('<path d="m6.5 9.5 5.5 5.5 5.5-5.5"/>');
+      prow.appendChild(mk("span","cap",gt+" из "+tot));prow.appendChild(tr);prow.appendChild(chv);
+      prow.onclick=function(ev){
+        ev.stopPropagation();
+        if(nlpFired){nlpFired=false;return}
+        if(nSelMode){toggleNSel(n.id);return}
+        var x=!box.classList.contains("closed");
+        box.classList.toggle("closed",x);noteOpen[n.id]=!x;
+        chv.setAttribute("aria-expanded",x?"false":"true")};
+      sw.appendChild(sl);box.appendChild(prow);box.appendChild(sw);
+      lists.forEach(function(p){
+        var bl=p[0],bi=p[1];
+        sortedItems(bl.items).forEach(function(o){
           var it=o.it,i=o.i;
           var r=mk("button","irow state"+(it.c?" got":""));r.type="button";r.dataset.k=n.id+"-"+bi+"-"+i;
           var cb=mk("span","cb");cb.innerHTML=svg(ICON.ok);
@@ -1888,11 +2033,8 @@ function renderNotes(){
             if(nSelMode){toggleNSel(n.id);return}
             if(viewAs)return;
             call({action:"note_toggle",id:n.id,block:bi,idx:i,checked:!it.c})};
-          box.appendChild(r)});
-        if(bl.items.length>8)box.appendChild(mk("div","d","и ещё "+(bl.items.length-8)));
-        c.appendChild(box)
-      }else{var tt=mk("div","ntx");richInto(tt,bl.t);c.appendChild(tt)}
-    });
+          sl.appendChild(r)})});
+      c.appendChild(box)}
     var a=mk("div","act");
     a.appendChild(mk("div","d",noteDate(n.upd)));
     if(n.todo){
@@ -2413,6 +2555,7 @@ function render(){
   applyFab();
   if(role==="her")renderHints();
   if(curSheet===$("shRating"))renderRating();
+  if(curSheet===$("shRecipes"))renderRecipes();
   first=false;
 }
 
@@ -2431,6 +2574,7 @@ function sync(){
   $("add").disabled=!okv;
   $("add").textContent=editId!=null?"Сохранить":mode==="shopping"?"Создать":"Добавить";
   $("prodAdd").disabled=!$("prod").value.trim();
+  $("recSave").disabled=!items.length;
 }
 function renderItems(){
   var I=$("fItems");I.textContent="";
